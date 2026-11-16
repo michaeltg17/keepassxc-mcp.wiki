@@ -1,1 +1,61 @@
-Welcome to the keepassxc-mcp wiki!
+A cross-platform MCP server + CLI that gives an AI agent a **request → approve → merge**
+path into a [KeePassXC](https://keepassxc.org/) vault — entries with notes and **file
+attachments** — without ever exposing the vault's master password to the agent.
+
+The agent stages changes into a sandbox database freely; a human approves in their own
+terminal; only then does anything touch the real vault.
+
+```
+ agent (MCP, stdio)                    human (real terminal)
+ ──────────────────                    ──────────────────────
+ vault_stage_entry ──┐
+ vault_list_staged   ├─► staging.kdbx ──► vault_promote ──► pending-request.json
+                     │                            │
+                     │                            ▼
+                     │              keepassxc-mcp promote   ← the ONLY process
+                     │              dry-run diff + y/N +    that ever sees the
+                     │              master password (hidden) master password
+                     │                            │
+                     ▼                            ▼
+               never merged ───────────────► keepassxc-cli merge ──► main.kdbx
+                                                 verify ──► flush staging
+```
+
+All kdbx work is done by the official `keepassxc-cli` — this repo implements **no** kdbx
+crypto.
+
+## Why
+
+No password manager ships an approval queue for agent-initiated writes. Bitwarden needs
+the master password to unlock even for automation; KeePassXC's browser integration
+protocol can't write attachments and is URL-scoped. This tool builds the queue itself: a
+staging kdbx the agent owns, a pending-request file, and a terminal approver.
+
+## Design
+
+One executable, two modes — on purpose. An MCP stdio server owns its stdin/stdout for
+JSON-RPC and can never prompt on a terminal, so approval lives in a separate mode:
+
+| Command                  | Who runs it  | What it does                                                        |
+| ------------------------ | ------------ | ------------------------------------------------------------------- |
+| `keepassxc-mcp`          | the agent    | stdio MCP server: `vault_stage_entry`, `vault_list_staged`, `vault_promote` |
+| `keepassxc-mcp promote`  | the human    | reviews the request + a **live** `merge --dry-run` diff, confirms, types the master password |
+| `keepassxc-mcp status`   | either       | shows config (staging password redacted), staging contents, pending request |
+
+`vault_promote` **never merges**. It snapshots staging (entries + per-attachment
+sha256/size) into `pending-request.json`. The real merge diff against the main vault can
+only be computed by a process that can unlock the main vault — that is the approver, not
+the agent. So the diff is computed live, at approval time, and shown before anything is
+written. This is strictly stronger than a pre-stored diff: it can't be faked by the agent
+and it reflects any edits made to the main vault in the meantime.
+
+## Pages
+
+- [Setup and Use](Setup-and-Use) — build, `config.json`, OpenCode registration, `status`
+- [Promoting staged changes](Promoting-staged-changes) — the human approver flow
+- [Security model](Security-Model) — the honest version, invariants, non-protections
+- [keepassxc-cli notes](keepassxc-cli-notes) — behaviors verified against KeePassXC 2.7.x
+- [Tests and CI](Tests-and-CI) — integration-only strategy, three-OS matrix
+- [Out of scope (v1)](Out-of-scope)
+
+No license is attached to this repository. Add one before reusing the code.
