@@ -5,6 +5,10 @@ attachments** — without ever exposing the vault's master password to the agent
 The agent stages changes into a sandbox database freely; a human approves in their own
 terminal; only then does anything touch the real vault.
 
+Install prebuilt binaries from the
+[Releases](https://github.com/michaeltg17/keepassxc-mcp/releases) page, or see
+[Setup and Use](Setup-and-Use).
+
 ```
  agent (MCP, stdio)                    human (real terminal)
  ──────────────────                    ──────────────────────

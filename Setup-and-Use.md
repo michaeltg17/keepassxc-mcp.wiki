@@ -1,7 +1,32 @@
-## Build
+## Install
 
-Prerequisites: **.NET 10** (to build) and **keepassxc-cli** (KeePassXC ≥ 2.7.x — on
-Ubuntu the `keepassxc` package ships `/usr/bin/keepassxc-cli`).
+The only hard prerequisite is **keepassxc-cli** (KeePassXC ≥ 2.7.x — on Ubuntu the
+`keepassxc` package ships `/usr/bin/keepassxc-cli`, on Windows it ships with the
+KeePassXC installer). It does all kdbx work; this tool deliberately never bundles it.
+
+### From GitHub Releases (no .NET needed)
+
+[Releases](https://github.com/michaeltg17/keepassxc-mcp/releases) carry self-contained
+single-file binaries for `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64`
+and `osx-arm64`. Grab the archive for your platform, or let the install script do it —
+it picks the right asset from the latest release, verifies it against `SHA256SUMS.txt`,
+and puts the binary on your PATH:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/michaeltg17/keepassxc-mcp/main/install.sh | bash
+```
+
+```powershell
+irm https://raw.githubusercontent.com/michaeltg17/keepassxc-mcp/main/install.ps1 | iex
+```
+
+`install.sh` installs to `~/.local/bin` (override with `PREFIX=/usr/local`);
+`install.ps1` installs to `%LOCALAPPDATA%\Programs\keepassxc-mcp` and adds it to your
+user PATH. After either, `keepassxc-mcp status` should run.
+
+### Build from source
+
+Needs **.NET 10**:
 
 ```sh
 git clone https://github.com/michaeltg17/keepassxc-mcp
