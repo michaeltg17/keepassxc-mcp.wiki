@@ -46,7 +46,8 @@ on Linux/macOS (or set `KEEPASSXC_MCP_CONFIG` to the file or its directory):
   "mainKeyfilePath": null,
   "stagingVaultPath": "/vaults/staging.kdbx",
   "stagingPassword": "any-string-kdbx-requires-a-password",
-  "keepassxcCliPath": "keepassxc-cli"
+  "keepassxcCliPath": "keepassxc-cli",
+  "allowAgentApproverWindow": true
 }
 ```
 
@@ -54,6 +55,9 @@ on Linux/macOS (or set `KEEPASSXC_MCP_CONFIG` to the file or its directory):
   keyfile and password are supplied in a single keepassxc-cli call.
 - `stagingPassword` is format-mandatory (a kdbx cannot have no credentials). It is **not
   a security boundary** — see the [security model](Security-Model).
+- `allowAgentApproverWindow` (default true): lets the agent open the approver **window**
+  (`vault_open_approver` / `promote-window`) after you agree in chat. Set false for
+  strict human-launch mode — the human must always type `keepassxc-mcp promote`.
 - The main vault password is *not a config field*. It never exists in config, on disk,
   or anywhere the agent process can read it.
 

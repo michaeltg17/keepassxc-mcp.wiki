@@ -8,6 +8,7 @@ lives in the repo as
 1. **The main vault password never exists in config, on disk, or in any process the agent
    can reach.** It is read interactively (masked `Console.ReadKey` loop) in `promote`
    mode only, and goes straight into keepassxc-cli's stdin. Never returned, never logged.
+   The invariant is about who **types**, not about who launches the window (see below).
 2. **The MCP server process cannot merge.** No tool unlocks the main vault; the merge diff
    is computed by the approver at approval time, so the agent cannot fake it.
 3. **Config-only vault paths.** No tool accepts a database path argument; agents cannot
@@ -21,11 +22,23 @@ lives in the repo as
    vault and hash-compared against the request.
 8. **Stale-mtime warning** before merging, if the vault changed outside this flow.
 
+## The approver window: launches vs types
+
+By default the agent may call `vault_open_approver` (after asking you in chat first) to
+pop `promote` in a new visible terminal window — the launcher pipes no data, the window
+prints its exe path + sha256 and waits for your Enter before prompting anything. What
+weakens: the human no longer solely controls *when* a credential prompt can appear — a
+steered agent could pop windows; you must still type `y` + the password, and should
+verify the banner path. Set `"allowAgentApproverWindow": false` to restore strict
+human-launch mode. Full wording in SECURITY.md.
+
 ## What agents CAN do
 
 - Create/edit entries (title, notes) and import attachments **into `staging.kdbx` only**.
 - List everything staged with per-attachment name/size/sha256 from the staging database.
 - Write `pending-request.json` describing staged intent.
+- Open the approver's terminal window (`vault_open_approver`, if enabled) — never complete
+  it: `y` and the password are keyboard input to another process's console.
 
 ## What agents CANNOT do
 

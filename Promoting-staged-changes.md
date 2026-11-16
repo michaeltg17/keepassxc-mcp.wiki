@@ -1,8 +1,22 @@
-Run this in a **real terminal** — never through the agent. It is the only code path that
-ever touches the main vault password.
+This is the only code path that ever touches the main vault password. Two ways to start
+it — either way **the human types everything**:
+
+- **Manual:** run `keepassxc-mcp promote` in a real terminal yourself.
+- **Agent-opened window:** the agent calls the `vault_open_approver` tool — only after
+  asking you in chat first — and a new terminal window pops up on your desktop running
+  `promote` (or the agent runs `keepassxc-mcp promote-window`). The launcher pipes no
+  data and gets no result back; the window waits for **your Enter** before showing or
+  asking anything, and its banner shows the exe path + sha256 so you can verify what you
+  are about to type into. Set `"allowAgentApproverWindow": false` in config to disable
+  this mode entirely.
 
 ```
 $ keepassxc-mcp promote
+keepassxc-mcp promote — human approval for staged vault changes
+this executable : /home/you/.local/bin/keepassxc-mcp
+  its sha256    : 3f2b… (41,310,496 B) — verify before typing any password
+
+Press Enter in this window to begin the review (nothing has been read or merged): _
 main vault : /vaults/passwords.kdbx (password + keyfile)
 staging    : /vaults/staging.kdbx
 Requested 2026-11-16T03:00:00Z by vault_promote:
@@ -21,16 +35,18 @@ OK: 1 entries promoted to the main vault; staging flushed; pending request clear
 
 ## Order of operations
 
-1. Load `pending-request.json`; refuse if none.
-2. Warn if the main kdbx's mtime changed since the last promote (written by the GUI or a
+1. Print the identity banner (own exe path + sha256) and wait for the human to press
+   Enter in the window (skipped only when stdin is redirected, i.e. tests).
+2. Load `pending-request.json`; refuse if none.
+3. Warn if the main kdbx's mtime changed since the last promote (written by the GUI or a
    sync tool outside this flow).
-3. Print the staged manifest: every entry path plus attachment name/size/sha256.
-4. Confirm `y/N`, then read the master password with echo off (masked `ReadKey` loop).
+4. Print the staged manifest: every entry path plus attachment name/size/sha256.
+5. Confirm `y/N`, then read the master password with echo off (masked `ReadKey` loop).
    `-k mainKeyfilePath` is applied automatically when configured.
-5. `keepassxc-cli merge --dry-run` → print the **live** diff → real merge.
-6. Verify every promoted entry and attachment in the main vault (re-export + sha256
+6. `keepassxc-cli merge --dry-run` → print the **live** diff → real merge.
+7. Verify every promoted entry and attachment in the main vault (re-export + sha256
    compare). Mismatch → staging kept, request kept, human warned.
-7. Flush staging (delete + re-create), record last-seen mtime, clear the request.
+8. Flush staging (delete + re-create), record last-seen mtime, clear the request.
 
 ## Refusals are no-ops
 

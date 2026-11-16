@@ -42,8 +42,9 @@ JSON-RPC and can never prompt on a terminal, so approval lives in a separate mod
 
 | Command                  | Who runs it  | What it does                                                        |
 | ------------------------ | ------------ | ------------------------------------------------------------------- |
-| `keepassxc-mcp`          | the agent    | stdio MCP server: `vault_stage_entry`, `vault_list_staged`, `vault_promote` |
+| `keepassxc-mcp`          | the agent    | stdio MCP server: `vault_stage_entry`, `vault_list_staged`, `vault_promote`, `vault_open_approver` |
 | `keepassxc-mcp promote`  | the human    | reviews the request + a **live** `merge --dry-run` diff, confirms, types the master password |
+| `keepassxc-mcp promote-window` | either | opens `promote` in a new visible terminal window (a launcher only — it pipes nothing; a human still types everything there) |
 | `keepassxc-mcp status`   | either       | shows config (staging password redacted), staging contents, pending request |
 
 `vault_promote` **never merges**. It snapshots staging (entries + per-attachment
