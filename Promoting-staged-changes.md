@@ -13,7 +13,7 @@ it — either way **the human types everything**:
 ```
 $ keepassxc-mcp promote
 keepassxc-mcp promote — human approval for staged vault changes
-this executable : /home/you/.local/bin/keepassxc-mcp
+this executable : /home/you/.local/bin/keepassxc-mcp (v0.2.1)
   its sha256    : 3f2b… (41,310,496 B) — verify before typing any password
 
 Press Enter in this window to begin the review (nothing has been read or merged): _

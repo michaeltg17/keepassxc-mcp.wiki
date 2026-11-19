@@ -70,7 +70,8 @@ re-created) after every successful promote.
 Check everything:
 
 ```sh
-keepassxc-mcp status
+keepassxc-mcp status   # config, app version + keepassxc-cli version, staging contents, pending request
+keepassxc-mcp --version
 ```
 
 ## Registering with MCP clients
