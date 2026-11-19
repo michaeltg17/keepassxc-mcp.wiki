@@ -30,11 +30,17 @@ GitHub Actions matrix on **windows-latest / ubuntu-latest / macos-latest**
 `apt-get install keepassxc` / `brew install keepassxc` / `choco install keepassxc`, with
 `KEEPASSXC_CLI` pointed at the Windows install path.
 
-Triggers: pushes to `dev`, PRs to `main` (branch ruleset: PR required, all three
-matrix jobs green, branch up to date, merge-commit only), pushes to `main`, a
-**weekly scheduled run against `main`** — the suite asserts on the runner's
-keepassxc-cli behavior and runners auto-update KeePassXC, so a red scheduled run
-with zero commits means upstream CLI drift, not your change — plus manual dispatch.
+Triggers: pushes to `dev` and `main`, a **weekly scheduled run against `main`** —
+the suite asserts on the runner's keepassxc-cli behavior and runners auto-update
+KeePassXC, so a red scheduled run with zero commits means upstream CLI drift, not
+your change — plus manual dispatch. There is **no `pull_request` trigger**: the
+dev-push runs report against the PR head and satisfy the branch ruleset (PR
+required, all three matrix jobs green, merge-commit only). That is only sound
+because the ruleset's *branch must be up to date* policy is on — GitHub then
+blocks the merge unless dev contains main's tip, which makes the merge commit's
+tree identical to the tested dev tree. Keep that policy on, and open PRs only
+from `dev` (a PR from another branch would have no checks and block safely).
+Concurrency cancels stale in-flight runs when a ref gets a newer push.
 
 ## Releases
 
