@@ -26,13 +26,13 @@ user PATH. After either, `keepassxc-mcp status` should run.
 
 ### Build from source
 
-Needs **.NET 10**:
+Needs **.NET 11**:
 
 ```sh
 git clone https://github.com/michaeltg17/keepassxc-mcp
 cd keepassxc-mcp
 dotnet build -c Release
-# binary: src/KeePassxcMcp/bin/Release/net10.0/keepassxc-mcp(.exe)
+# binary: src/KeePassxcMcp/bin/Release/net11.0/keepassxc-mcp(.exe)
 ```
 
 ## Config
