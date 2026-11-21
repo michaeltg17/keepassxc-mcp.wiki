@@ -54,7 +54,7 @@ on Linux/macOS (or set `KEEPASSXC_MCP_CONFIG` to the file or its directory):
 - `mainKeyfilePath` is optional: `null`/absent → password-only main vault; set → both
   keyfile and password are supplied in a single keepassxc-cli call.
 - `stagingPassword` is format-mandatory (a kdbx cannot have no credentials). It is **not
-  a security boundary** — see the [security model](Security-Model).
+  a security boundary** — see the [security model](https://github.com/michaeltg17/keepassxc-mcp/blob/main/SECURITY.md).
 - `allowAgentApproverWindow` (default true): lets the agent open the approver **window**
   (`vault_open_approver` / `promote-window`) after you agree in chat. Set false for
   strict human-launch mode — the human must always type `keepassxc-mcp promote`.
