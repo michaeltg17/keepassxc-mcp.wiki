@@ -32,7 +32,7 @@ Needs **.NET 11**:
 git clone https://github.com/michaeltg17/keepassxc-mcp
 cd keepassxc-mcp
 dotnet build -c Release
-# binary: src/KeePassxcMcp/bin/Release/net11.0/keepassxc-mcp(.exe)
+# binary: src/KeePassXCMcp/bin/Release/net11.0/keepassxc-mcp(.exe)
 ```
 
 ## Config
