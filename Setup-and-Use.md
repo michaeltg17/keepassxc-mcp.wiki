@@ -24,6 +24,10 @@ irm https://raw.githubusercontent.com/michaeltg17/keepassxc-mcp/main/install.ps1
 `install.ps1` installs to `%LOCALAPPDATA%\Programs\keepassxc-mcp` and adds it to your
 user PATH. After either, `keepassxc-mcp status` should run.
 
+The commands above always pick the latest **stable** release. To verify a pre-release
+(beta) build on purpose, set `KEEPASSXC_MCP_PRERELEASE=1` in the environment before
+running them — nothing else changes.
+
 ### Build from source
 
 Needs **.NET 11**:
@@ -70,7 +74,8 @@ re-created) after every successful promote.
 Check everything:
 
 ```sh
-keepassxc-mcp status   # config, app version + keepassxc-cli version, staging contents, pending request
+keepassxc-mcp status   # config, app version + keepassxc-cli version, staging contents,
+                       # pending request, reader session, exposure summary
 keepassxc-mcp --version
 ```
 

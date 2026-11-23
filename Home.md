@@ -28,6 +28,12 @@ Install prebuilt binaries from the
 All kdbx work is done by the official `keepassxc-cli` — this repo implements **no** kdbx
 crypto.
 
+Reads are a separate, strictly read-only path: a human opens `keepassxc-mcp reader`
+(types the master password once), and only then may the agent see entry **paths and
+metadata** via `vault_search`/`vault_get` — secret values never travel that path. Where a
+value must stay hidden, it belongs in the entry's password field; see
+[Reading and secret values](Reading-and-secret-values).
+
 ## Why
 
 No password manager ships an approval queue for agent-initiated writes. Bitwarden needs
@@ -42,10 +48,15 @@ JSON-RPC and can never prompt on a terminal, so approval lives in a separate mod
 
 | Command                  | Who runs it  | What it does                                                        |
 | ------------------------ | ------------ | ------------------------------------------------------------------- |
-| `keepassxc-mcp`          | the agent    | stdio MCP server: `vault_stage_entry`, `vault_list_staged`, `vault_promote`, `vault_open_approver` |
+| `keepassxc-mcp`          | the agent    | stdio MCP server: `vault_stage_entry`, `vault_list_staged`, `vault_promote`, `vault_open_approver`, `vault_reader_open/close`, `vault_search`, `vault_get`, `vault_generate`, `vault_stage_value`, `vault_rotate`, `vault_audit` |
 | `keepassxc-mcp promote`  | the human    | reviews the request + a **live** `merge --dry-run` diff, confirms, types the master password |
 | `keepassxc-mcp promote-window` | either | opens `promote` in a new visible terminal window (a launcher only — it pipes nothing; a human still types everything there) |
-| `keepassxc-mcp status`   | either       | shows config (staging password redacted), staging contents, pending request |
+| `keepassxc-mcp reader`   | the human    | opens a main-vault **read** session: types the master password once; the agent may then read entry paths and metadata — never values |
+| `keepassxc-mcp reader-window` | either  | opens `reader` in a new visible terminal window (same launcher rule) |
+| `keepassxc-mcp generate` | either       | generates a new secret inside keepassxc-cli and stages it — the value is never printed |
+| `keepassxc-mcp stage`    | either       | `echo <value> \| keepassxc-mcp stage --label …` — pipe a service-minted value into staging without any agent seeing it |
+| `keepassxc-mcp audit`    | either       | lists tracked secrets and which were ever visible to a model (no values stored) |
+| `keepassxc-mcp status`   | either       | shows config (staging password redacted), staging contents, pending request, reader session, exposure summary |
 
 `vault_promote` **never merges**. It snapshots staging (entries + per-attachment
 sha256/size) into `pending-request.json`. The real merge diff against the main vault can
@@ -58,6 +69,7 @@ and it reflects any edits made to the main vault in the meantime.
 
 - [Setup and Use](Setup-and-Use) — build, `config.json`, OpenCode registration, `status`
 - [Promoting staged changes](Promoting-staged-changes) — the human approver flow
+- [Reading and secret values](Reading-and-secret-values) — reader session, generate/stage/rotate, the password-field rule
 - [Security model](https://github.com/michaeltg17/keepassxc-mcp/blob/main/SECURITY.md) — the honest version, invariants, non-protections
 - [keepassxc-cli notes](keepassxc-cli-notes) — behaviors verified against KeePassXC 2.7.x
 - [Tests and CI](Tests-and-CI) — integration-only strategy, three-OS matrix
