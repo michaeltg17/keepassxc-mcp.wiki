@@ -1,4 +1,4 @@
-Behaviors verified against KeePassXC 2.7.x (`keepassxc-cli`) while building this tool:
+Behaviors verified against KeePassXC 2.7.x–2.8.x (`keepassxc-cli`) while building this tool:
 
 - Unlock/creation passwords are fed via **piped stdin**, never argv. `db-create -p` and
   `merge` prompt twice (password, repeat / main, staging) — stdin lines match that order.
@@ -16,6 +16,12 @@ Behaviors verified against KeePassXC 2.7.x (`keepassxc-cli`) while building this
 - A kdbx cannot have empty password **and** empty keyfile — hence `stagingPassword`.
 - `ls -R -f` prints groups with a trailing `/`, entries without, and empty groups as the
   literal `[empty]`. The listing command is `ls`, not `list`.
+- `rm` takes **one entry per invocation** (batching several paths exits 1 with
+  "Too many arguments") and **moves entries to the vault's Recycle Bin** — it does not
+  purge. Recycled entries disappear from `ls`, still match `search` under a
+  `Recycle Bin/…` path, and are restorable in the GUI; `rm -q` still reads the db
+  password from piped stdin (no `--stdinpass` option). Listing/manifest code must
+  therefore ignore the Recycle Bin rather than assume removal = deletion.
 - `export` supports only `xml|csv|html` (no json) — structured reads come from parsing
   `ls`/`show` output.
 - A fresh `db-create` database has a single root group; entry/group paths given to
