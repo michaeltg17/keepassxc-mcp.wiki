@@ -28,6 +28,16 @@ Behaviors verified against KeePassXC 2.7.x–2.8.x (`keepassxc-cli`) while build
   Listing/manifest code must therefore ignore the Recycle Bin rather than assume
   removal = deletion — and write success must be verified against the live listing,
   because `show`-based checks alone can silently confirm a parked copy (0.4.0 anomaly).
+- `rmdir -q <db> <group>` removes a group **with its entries** (recursive — verified: the
+  parked copies went with the bin group), and exits 1 "Group … not found" when the group
+  does not exist. That error is the natural no-op for "clear the bin if present".
+- `merge` copies the source database's structure **wholesale**: every group (empty groups
+  appear in the dry-run as `Added: … (Number of entries in group: 0)`) and, if the
+  source's Recycle Bin is non-empty, the bin group and its parked copies are carried into
+  the target (0.4.0 field: the staging bin appeared in the main vault as
+  `/Passwords/Recycle Bin` with six old test entries). Merge takes no hint from "deleted"
+  — sanitize the source file first (promote merges a bin-cleared throwaway copy of
+  staging; the real staging file is never touched until the success flush).
 - `export` supports only `xml|csv|html` (no json) — structured reads come from parsing
   `ls`/`show` output.
 - A fresh `db-create` database has a single root group; entry/group paths given to
