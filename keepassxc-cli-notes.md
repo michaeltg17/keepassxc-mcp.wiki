@@ -18,10 +18,16 @@ Behaviors verified against KeePassXC 2.7.x–2.8.x (`keepassxc-cli`) while build
   literal `[empty]`. The listing command is `ls`, not `list`.
 - `rm` takes **one entry per invocation** (batching several paths exits 1 with
   "Too many arguments") and **moves entries to the vault's Recycle Bin** — it does not
-  purge. Recycled entries disappear from `ls`, still match `search` under a
-  `Recycle Bin/…` path, and are restorable in the GUI; `rm -q` still reads the db
-  password from piped stdin (no `--stdinpass` option). Listing/manifest code must
-  therefore ignore the Recycle Bin rather than assume removal = deletion.
+  purge (there is no purge flag). Recycled entries disappear from `ls` **at their
+  original path** and are restorable in the GUI; with `-R` the bin itself shows as a
+  `Recycle Bin/…` group holding **titles only** — the group path is lost, and `show`
+  does not resolve the original path. `rm` on a bin path deletes **for good**, which
+  frees the original path for a fresh `add` — this is the re-stage recovery: any
+  staging write that finds a parked same-title copy purges it and creates live.
+  `rm -q` still reads the db password from piped stdin (no `--stdinpass` option).
+  Listing/manifest code must therefore ignore the Recycle Bin rather than assume
+  removal = deletion — and write success must be verified against the live listing,
+  because `show`-based checks alone can silently confirm a parked copy (0.4.0 anomaly).
 - `export` supports only `xml|csv|html` (no json) — structured reads come from parsing
   `ls`/`show` output.
 - A fresh `db-create` database has a single root group; entry/group paths given to
