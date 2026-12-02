@@ -47,7 +47,12 @@ never write anything: reads never bypass the approval gate.
   value is created by keepassxc-cli's own generator and staged; nobody prints it.
 - **Pipe a value in:** `gh api … | keepassxc-mcp stage --label Services/x` — a
   service-minted key goes straight into the sandbox; it appears nowhere in the output.
-- **A value already in the chat:** `vault_stage_value` stages it and honestly tags it
+- **Stage from a file:** the secret already exists as a one-line file on disk (e.g. a
+  generated WireGuard key): `vault_stage_value` with `valueFile`, or `keepassxc-mcp
+  stage --label Services/x --file <path>` — the server reads the file, the value appears
+  nowhere in any conversation, and it is tagged `imported-from-file` (not on the
+  rotation list). The file itself is left untouched.
+- **A value already in the chat:** `vault_stage_value value:` stages it and honestly tags it
   `seen-by-model` — it goes on the rotation list.
 - **Rotate a staged secret:** `vault_rotate` regenerates it inside keepassxc-cli and
   clears the exposure tag.
