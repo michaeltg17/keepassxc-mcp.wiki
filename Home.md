@@ -70,7 +70,7 @@ and it reflects any edits made to the main vault in the meantime.
 - [Setup and Use](Setup-and-Use) — build, `config.json`, OpenCode registration, `status`
 - [Promoting staged changes](Promoting-staged-changes) — the human approver flow
 - [Reading and secret values](Reading-and-secret-values) — reader session, generate/stage/rotate, the password-field rule
-- [Console output](Console-output) — the two terminal themes, and why piped output stays plain text
+- [Console output](Console-output) — how the terminal renders (one style), and why piped output stays plain text
 - [Security model](https://github.com/michaeltg17/keepassxc-mcp/blob/main/SECURITY.md) — the honest version, invariants, non-protections
 - [keepassxc-cli notes](keepassxc-cli-notes) — behaviors verified against KeePassXC 2.7.x
 - [Tests and CI](Tests-and-CI) — integration-only strategy, three-OS matrix

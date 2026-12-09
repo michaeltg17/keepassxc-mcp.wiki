@@ -62,9 +62,9 @@ on Linux/macOS (or set `KEEPASSXC_MCP_CONFIG` to the file or its directory):
 - `allowAgentApproverWindow` (default true): lets the agent open the approver **window**
   (`vault_open_approver` / `promote-window`) after you agree in chat. Set false for
   strict human-launch mode — the human must always type `keepassxc-mcp promote`.
-- `consoleTheme` (optional): `"opencode"` (default) or `"strata"` — the style of
-  human-facing terminal output only; unknown or absent values mean the default. Piped
-  output is always plain text regardless. See [Console output](Console-output).
+- The console has one rendering and no setting for it. An older config that still has a
+  `"consoleTheme"` key can keep it — the key is quietly ignored. Piped output is always
+  plain text regardless. See [Console output](Console-output).
 - The main vault password is *not a config field*. It never exists in config, on disk,
   or anywhere the agent process can read it.
 
