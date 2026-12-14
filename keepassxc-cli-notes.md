@@ -38,6 +38,16 @@ Behaviors verified against KeePassXC 2.7.x–2.8.x (`keepassxc-cli`) while build
   `/Passwords/Recycle Bin` with six old test entries). Merge takes no hint from "deleted"
   — sanitize the source file first (promote merges a bin-cleared throwaway copy of
   staging; the real staging file is never touched until the success flush).
+- `clip -q <db> <entry> <ttl>` copies the entry's password to the OS clipboard and clears it after
+  the TTL (verified on 2.8.0 Windows and 2.7.6 Ubuntu, 2026-12-14). Behaviours that shape the F6
+  implementation: a non-zero TTL makes the process **block for the whole TTL**, and the clipboard is
+  already cleared by the time it exits (measured 5.2 s for a 5 s TTL) — so the reader starts it
+  detached and confirms the write by the child still being alive. `ttl 0` returns at once (~55 ms)
+  and **leaves** the value. A **display is not required, a clipboard provider is**: headless Linux
+  with no provider exits 1 immediately with `All clipping programs failed`, while the same CLI under
+  `xvfb-run` with `xclip` installed writes the value and `xclip -selection clipboard -o` reads it
+  back — which is why the test capability is probed at runtime instead of branched on OS.
+  `-a <attribute>` (default `password`) and `-t` (TOTP) exist; the tool exposes neither yet.
 - `export` supports only `xml|csv|html` (no json) — structured reads come from parsing
   `ls`/`show` output.
 - A fresh `db-create` database has a single root group; entry/group paths given to

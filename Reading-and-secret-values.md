@@ -35,11 +35,43 @@ the agent's server. While it is open the agent may use:
 
 - `vault_search <term>` → matching entry **paths only**
 - `vault_get <path>` → title/username/URL/UUID/notes/attachment names — no password
+- `vault_copy <path>` → puts that entry's **password on your clipboard** for ~10 s so it can be
+  pasted; see the next section
 
 The session closes with Ctrl+C in its window (in a *real* terminal — embedded terminal
 panes in agent apps may not deliver the interrupt), when the agent calls
 `vault_reader_close`, after 10 idle minutes, or when the agent's server exits. It can
-never write anything: reads never bypass the approval gate.
+never write anything to the vault: reads never bypass the approval gate. The close summary
+counts what the session did: `vault writes : 0`, `clipboard copies : N`.
+
+## Getting a value out for a paste: `vault_copy`
+
+Sometimes the task is not "tell me the secret" but "log in". `vault_copy <path>` is the flow for
+that: the reader asks keepassxc-cli to put the entry's password on **your desktop clipboard**, and
+keepassxc-cli clears it again ~10 seconds later. The value is written inside keepassxc-cli's own
+process — it never enters the agent's server, the reader's protocol files, or the tool result.
+
+What you will see:
+
+- the tool answers with the path and the deadline, never the value;
+- the **reader window** logs each copy and each expiry with timestamps
+  (`clipboard copy : Network/router-admin → your clipboard (clears in 10 s)` …
+  `clipboard clear: … — the 10 s timer ended`), so you can tell whether a paste landed in time;
+- a second copy right after the first takes over the timer — the newer value is the one that
+  survives, then clears on its own.
+
+**The clipboard is write-only.** The agent may use it to *paste* (a Ctrl+V keystroke into a masked
+field), and must not read it back — not with a vault tool, not with a shell command, not even if
+you ask. There is deliberately no tool that reads the clipboard, and that is not shyness: a
+clipboard read would put a password in the model's context with no provenance record and no
+rotation prompt, which is the one guarantee this tool exists to keep. If a task genuinely needs
+the value itself, the agent should say so and ask you — the sanctioned path for that is a
+`reveal`-style read that tags the entry `seen-by-model`, and it is not built yet.
+
+This opens no new trust boundary: you typed the master key into a window the agent cannot read, and
+the value lands on the same clipboard a manual Ctrl+C in the KeePassXC desktop app would use. What
+differs is that it clears itself, and every copy is logged. The agent also will not paste into a
+field that renders as plaintext (page text comes back to it) — masked inputs only.
 
 ## Secret flows: putting values in without anyone seeing them
 

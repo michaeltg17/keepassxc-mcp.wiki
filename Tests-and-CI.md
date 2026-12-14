@@ -14,10 +14,21 @@ pointing at them, both main variants: password-only and password+keyfile).
   official SDK client: initialize → tools/list → `vault_stage_entry` → `vault_list_staged`
   → `vault_promote`, asserting recorded sha256/size and that the main vault stays
   untouched.
+- **Reader + clipboard e2e** — a real `reader` process with the password fed on stdin, driven
+  over the exact file protocol; `vault_copy` through MCP with the real OS clipboard read back by
+  the test. The two claims asserted together: the value **does** reach the desktop, and it appears
+  in **nothing** the agent can read (tool receipt, protocol-file bytes on disk, window log). Timer
+  behaviour is asserted too — the clipboard really does go empty, and a newer copy keeps its value
+  past the older copy's timeout. The tool-list test is set-equality, which is also the guard that
+  no clipboard-*read* tool ever sneaks in.
 - **status mode** — config shown, `stagingPassword` never present in output.
 
 The suite **skips itself** when keepassxc-cli is unavailable (the plan's prereq gate);
-set `KEEPASSXC_CLI=/path/to/keepassxc-cli` to point it explicitly.
+set `KEEPASSXC_CLI=/path/to/keepassxc-cli` to point it explicitly. The clipboard tests skip on
+their own gate (`RequiresClipboardFact`), which **probes** rather than guesses: it runs a real
+`clip` round-trip on a throwaway database and skips with the CLI's own error if the environment has
+no clipboard provider. Same for the OS: Linux under Xvfb with `xclip` passes, headless Linux
+without one skips — nobody has to remember which platforms "should" work.
 
 ```sh
 dotnet test
@@ -27,8 +38,10 @@ dotnet test
 
 GitHub Actions matrix on **windows-latest / ubuntu-latest / macos-latest**
 ([`ci.yml`](https://github.com/michaeltg17/keepassxc-mcp/blob/main/.github/workflows/ci.yml)):
-`apt-get install keepassxc` / `brew install keepassxc` / `choco install keepassxc`, with
-`KEEPASSXC_CLI` pointed at the Windows install path.
+`apt-get install keepassxc xclip xvfb` / `brew install keepassxc` / `choco install keepassxc`, with
+`KEEPASSXC_CLI` pointed at the Windows install path. On Linux the test step runs under
+`xvfb-run -a` — a fake X server, no desktop — because `clip` needs a clipboard *provider*, not a
+display, and that is the cheapest way to make the clipboard tests real there instead of skipped.
 
 Triggers: pushes to `dev` and `main`, a **weekly scheduled run against `main`** —
 the suite asserts on the runner's keepassxc-cli behavior and runners auto-update
