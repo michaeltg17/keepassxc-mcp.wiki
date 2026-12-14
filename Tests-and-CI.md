@@ -19,12 +19,15 @@ pointing at them, both main variants: password-only and password+keyfile).
   read back by the test. The two claims asserted together: the value **does** reach the desktop, and
   it appears in **nothing** the agent can read (tool receipt, protocol-file bytes on disk, window
   log). Timer behaviour is asserted too — the clipboard really does go empty, and a newer copy keeps
-  its value past the older copy's timeout. Permission rules (INV-G) get their own file: Enter
-  allows exactly one copy, `y` allows that entry for the session with no second prompt, a refusal
-  sticks and is only reopened by a deliberate re-ask, no answer grants nothing (and leaves the
-  session usable), and a wrong path produces no prompt at all — the human's keystrokes are pre-fed
-  on stdin, in prompt order. The tool-list test is set-equality, which is also the guard that no
-  clipboard-*read* tool ever sneaks in.
+  its value past the older copy's timeout. Permission rules (INV-G) get their own file: `y` allows
+  exactly one copy, `a` allows that entry for the session with no second prompt, `n` sticks and is
+  only reopened by a deliberate re-ask, **any other key decides nothing** (the question stays open),
+  **a yes that still stands is never asked about again** (with or without `again:true`, and the
+  window records the attempt), a spent one-time permission can be re-asked and that prompt names the
+  answer it replaces, no answer grants nothing (and leaves the session usable), and a wrong path
+  produces no prompt at all — the human's keystrokes are pre-fed on stdin, in prompt order. The
+  tool-list test is set-equality, which is also the guard that no clipboard-*read* tool ever sneaks
+  in.
 - **status mode** — config shown, `stagingPassword` never present in output.
 
 The suite **skips itself** when keepassxc-cli is unavailable (the plan's prereq gate);

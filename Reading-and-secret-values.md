@@ -62,16 +62,28 @@ in the reader window, naming the entry:
 ```
 Copy the password for 'Network/router-admin'?
    this replaces what is on your clipboard now, and it clears itself in 10 s
-   [Enter = just this one · y = this entry, whole session · any other key = no]
+   [y = just this one copy · a = this entry, whole session · n = no · any other key changes nothing]
 ```
 
-- **Enter** — that entry, exactly one copy. The next copy of it is refused.
-- **y** — that entry, as often as the agent needs it, until the session ends.
-- **any other key** — no. The refusal stands for the session; asking again does not interrupt you,
-  and only a deliberate re-ask (`again:true`) reopens the question — which is also how you take a
-  grant back later.
+- **y** — that entry, exactly one copy. The next copy of it is refused.
+- **a** — that entry, as often as the agent needs it, until the session ends.
+- **n** — no. The refusal stands for the session; asking again does not interrupt you,
+  and only a deliberate re-ask (`again:true`) reopens the question.
+- **every other key** — nothing at all. Not an answer, not a refusal: the window says so
+  (`'<key>' is not an answer — nothing was recorded`), repeats the key line, and keeps the question
+  open. A stray Enter or Esc can never decide an entry by accident, which matters because a refusal
+  is sticky.
+- **a yes that still stands is never asked about again.** Not by the agent, not with `again:true`:
+  an entry you allowed (one copy pending, or the whole session) is answered from the earlier
+  decision and only logged in the window. A session permission therefore ends when the window ends,
+  never by re-asking.
 - **saying nothing** — after 2 minutes the question is dropped, nothing is granted, and the agent is
   told to ask you in chat instead.
+
+The only two questions that can come back to you are a no you are reconsidering, and a fresh copy
+after a one-time permission was used up. Either one opens by naming the answer it replaces —
+`you said no to this entry earlier in this session — this answer replaces it` — so a second prompt
+never looks like a first one.
 
 There is no "any entry" permission, and there never will be: one entry, one decision. Permissions
 live in the reader window's process only — never on disk — so they cannot outlive the session. The
