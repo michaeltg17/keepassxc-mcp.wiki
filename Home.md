@@ -73,7 +73,7 @@ and it reflects any edits made to the main vault in the meantime.
 - [Console output](Console-output) — how the terminal renders (one style), and why piped output stays plain text
 - [Security model](https://github.com/michaeltg17/keepassxc-mcp/blob/main/SECURITY.md) — the honest version, invariants, non-protections
 - [keepassxc-cli notes](keepassxc-cli-notes) — behaviors verified against KeePassXC 2.7.x
-- [Tests and CI](Tests-and-CI) — integration-only strategy, three-OS matrix
+- [Tests and CI](Tests-and-CI) — integration-only strategy, Windows+Linux gate, macOS advisory
 - [Out of scope (v1)](Out-of-scope)
 
 No license is attached to this repository. Add one before reusing the code.

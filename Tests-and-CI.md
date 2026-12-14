@@ -40,19 +40,29 @@ dotnet test
 
 ## CI
 
-GitHub Actions matrix on **windows-latest / ubuntu-latest / macos-latest**
+**The gate is two platforms: windows-latest + ubuntu-latest**
 ([`ci.yml`](https://github.com/michaeltg17/keepassxc-mcp/blob/main/.github/workflows/ci.yml)):
-`apt-get install keepassxc xclip xvfb` / `brew install keepassxc` / `choco install keepassxc`, with
-`KEEPASSXC_CLI` pointed at the Windows install path. On Linux the test step runs under
-`xvfb-run -a` — a fake X server, no desktop — because `clip` needs a clipboard *provider*, not a
-display, and that is the cheapest way to make the clipboard tests real there instead of skipped.
+`apt-get install keepassxc xclip xvfb` / `choco install keepassxc`, with `KEEPASSXC_CLI` pointed at
+the Windows install path. On Linux the test step runs under `xvfb-run -a` — a fake X server, no
+desktop — because `clip` needs a clipboard *provider*, not a display, and that is the cheapest way to
+make the clipboard tests real there instead of skipped.
 
-Triggers: pushes to `dev` and `main`, a **weekly scheduled run against `main`** —
+**macOS is advisory and separate**
+([`macos.yml`](https://github.com/michaeltg17/keepassxc-mcp/blob/main/.github/workflows/macos.yml)):
+the same suite, `brew install keepassxc`, run **after** a merge to `main` and once a week — never for
+pull requests, and nothing waits for it. That split is deliberate: hosted macOS runners have failed
+by never being acquired by a runner at all, and while they did, the release sat blocked on a red
+check that tested nothing. A red macOS run now means "a macOS-only bug exists, fix it forward", not
+"this release may not happen". The job is deliberately not named `test*`, because both the branch
+ruleset and the beta workflow select `test*` check-runs.
+
+Triggers for the gating CI: pushes to `dev` and `main`, a **weekly scheduled run against `main`** —
 the suite asserts on the runner's keepassxc-cli behavior and runners auto-update
 KeePassXC, so a red scheduled run with zero commits means upstream CLI drift, not
 your change — plus manual dispatch. There is **no `pull_request` trigger**: the
 dev-push runs report against the PR head and satisfy the branch ruleset (PR
-required, all three matrix jobs green, merge-commit only). That is only sound
+required, both `test (windows-latest)` and `test (ubuntu-latest)` green, merge-commit
+only). That is only sound
 because the ruleset's *branch must be up to date* policy is on — GitHub then
 blocks the merge unless dev contains main's tip, which makes the merge commit's
 tree identical to the tested dev tree. Keep that policy on, and open PRs only
