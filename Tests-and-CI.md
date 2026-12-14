@@ -56,17 +56,22 @@ check that tested nothing. A red macOS run now means "a macOS-only bug exists, f
 "this release may not happen". The job is deliberately not named `test*`, because both the branch
 ruleset and the beta workflow select `test*` check-runs.
 
-Advisory must not mean invisible, so a red run reports itself: the workflow opens **one** issue for
-it (reusing the open one while it stays open, so a weekly drift failure does not pile up cards) and
-moves that card to the project board's **Ready** column, unassigned — which is exactly where the
-automatic dev cycle picks work up. It does not rely on anyone's notification settings: Actions
-e-mail for a watched repo defaults to *Don't notify* and a scheduled run is not a "participating"
-conversation, so waiting for the inbox is how a broken macOS stays broken for months. The board part
-needs a `PROJECTS_TOKEN` repository secret (fine-grained PAT, Projects read/write), because
-`GITHUB_TOKEN` has no Projects access at all; without it the issue is still opened and the run log
-says plainly that the card was left for a human. The card is verified by reading the column back
-from the mutation's own response, and a manual run with `force_failure` drills the whole reporter
-end to end and then closes the issue and removes its card again.
+Advisory must not mean invisible, so a red run reports itself — from **outside** that job, in
+[`macos-report.yml`](https://github.com/michaeltg17/keepassxc-mcp/blob/main/.github/workflows/macos-report.yml):
+it listens for that run's *conclusion* (`workflow_run`, on ubuntu-latest), and files **one** issue
+for it — reusing the open one while it stays open, so a weekly drift failure does not pile up cards —
+then moves that card to the project board's **Ready** column, unassigned, which is exactly where the
+automatic dev cycle picks work up. The reason it is not an `if: failure()` step inside the macOS job:
+such a step runs on the macOS runner, so it could never report the failure we actually had — a job
+no runner ever picked up. The report instead lists each non-green job of that run and says plainly
+when one "never started". It also does not rely on anyone's notification settings: Actions e-mail for
+a watched repo defaults to *Don't notify*, and for a scheduled run GitHub notifies one person
+(whoever last edited the cron line), so an inbox is not a safety net. The board part needs a
+`PROJECTS_TOKEN` repository secret (fine-grained PAT, Projects read/write), because `GITHUB_TOKEN`
+cannot be given Projects access at all; without it the issue is still opened and the run log says
+plainly that the card was left for a human. The card is confirmed by reading the column back from
+the mutation's own response, and running `macos-report.yml` by hand drills the whole thing end to end
+and then closes the issue and removes the card again.
 
 Triggers for the gating CI: pushes to `dev` and `main`, a **weekly scheduled run against `main`** —
 the suite asserts on the runner's keepassxc-cli behavior and runners auto-update
