@@ -35,30 +35,63 @@ the agent's server. While it is open the agent may use:
 
 - `vault_search <term>` → matching entry **paths only**
 - `vault_get <path>` → title/username/URL/UUID/notes/attachment names — no password
+- `vault_copy_allow <path>` → asks you, in that window, to allow that entry's password onto your
+  clipboard (see the next section)
 - `vault_copy <path>` → puts that entry's **password on your clipboard** for ~10 s so it can be
-  pasted; see the next section
+  pasted — only if you allowed it
 
 The session closes with Ctrl+C in its window (in a *real* terminal — embedded terminal
 panes in agent apps may not deliver the interrupt), when the agent calls
 `vault_reader_close`, after 10 idle minutes, or when the agent's server exits. It can
-never write anything to the vault: reads never bypass the approval gate. The close summary
-counts what the session did: `vault writes : 0`, `clipboard copies : N`.
+never write anything to the vault: reads never bypass the approval gate. Only one read session can
+be open at a time — a second `reader` refuses to start while one is live, because each window holds
+its own clipboard permissions and they would answer the same queue. The close summary counts what
+the session did: `vault writes : 0`, `copy asks : N`, `clipboard copies : N` with one line per
+entry saying how many copies you had allowed.
 
-## Getting a value out for a paste: `vault_copy`
+## Getting a value out for a paste: `vault_copy_allow` + `vault_copy`
 
-Sometimes the task is not "tell me the secret" but "log in". `vault_copy <path>` is the flow for
-that: the reader asks keepassxc-cli to put the entry's password on **your desktop clipboard**, and
+Sometimes the task is not "tell me the secret" but "log in". That is what this pair is for: the
+reader asks keepassxc-cli to put one entry's password on **your desktop clipboard**, and
 keepassxc-cli clears it again ~10 seconds later. The value is written inside keepassxc-cli's own
 process — it never enters the agent's server, the reader's protocol files, or the tool result.
+
+**You allow it one entry at a time.** Before any copy, the agent must ask, and the question appears
+in the reader window, naming the entry:
+
+```
+Copy the password for 'Network/router-admin'?
+   this replaces what is on your clipboard now, and it clears itself in 10 s
+   [Enter = just this one · y = this entry, whole session · any other key = no]
+```
+
+- **Enter** — that entry, exactly one copy. The next copy of it is refused.
+- **y** — that entry, as often as the agent needs it, until the session ends.
+- **any other key** — no. The refusal stands for the session; asking again does not interrupt you,
+  and only a deliberate re-ask (`again:true`) reopens the question — which is also how you take a
+  grant back later.
+- **saying nothing** — after 2 minutes the question is dropped, nothing is granted, and the agent is
+  told to ask you in chat instead.
+
+There is no "any entry" permission, and there never will be: one entry, one decision. Permissions
+live in the reader window's process only — never on disk — so they cannot outlive the session. The
+agent is told at the start of a task to ask once per entry it plans to use, so you get one
+interruption up front rather than one per paste.
+
+Why the gate exists: a copy **replaces whatever you had on your clipboard**, and nothing in this
+program can put that back (reading the clipboard is forbidden — see below). The log tells you
+afterwards; this asks you first.
 
 What you will see:
 
 - the tool answers with the path and the deadline, never the value;
-- the **reader window** logs each copy and each expiry with timestamps
-  (`clipboard copy : Network/router-admin → your clipboard (clears in 10 s)` …
+- the **reader window** logs the ask, the answer, each copy and each expiry with timestamps
+  (`clipboard allow: …`, `clipboard copy : Network/router-admin → your clipboard (clears in 10 s)` …
   `clipboard clear: … — the 10 s timer ended`), so you can tell whether a paste landed in time;
 - a second copy right after the first takes over the timer — the newer value is the one that
-  survives, then clears on its own.
+  survives, then clears on its own;
+- a request for an entry you never allowed is refused, in the tool result and in the window log, and
+  the agent is told what to do about it (ask you, or drop it).
 
 **The clipboard is write-only.** The agent may use it to *paste* (a Ctrl+V keystroke into a masked
 field), and must not read it back — not with a vault tool, not with a shell command, not even if
@@ -68,9 +101,10 @@ rotation prompt, which is the one guarantee this tool exists to keep. If a task 
 the value itself, the agent should say so and ask you — the sanctioned path for that is a
 `reveal`-style read that tags the entry `seen-by-model`, and it is not built yet.
 
-This opens no new trust boundary: you typed the master key into a window the agent cannot read, and
-the value lands on the same clipboard a manual Ctrl+C in the KeePassXC desktop app would use. What
-differs is that it clears itself, and every copy is logged. The agent also will not paste into a
+This opens no new trust boundary: you typed the master key into a window the agent cannot read, you
+allowed this exact entry, and the value lands on the same clipboard a manual Ctrl+C in the
+KeePassXC desktop app would use. What differs is that it clears itself, every step is logged, and
+nothing you did not allow can be copied at all. The agent also will not paste into a
 field that renders as plaintext (page text comes back to it) — masked inputs only.
 
 ## Secret flows: putting values in without anyone seeing them
