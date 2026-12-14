@@ -56,6 +56,18 @@ check that tested nothing. A red macOS run now means "a macOS-only bug exists, f
 "this release may not happen". The job is deliberately not named `test*`, because both the branch
 ruleset and the beta workflow select `test*` check-runs.
 
+Advisory must not mean invisible, so a red run reports itself: the workflow opens **one** issue for
+it (reusing the open one while it stays open, so a weekly drift failure does not pile up cards) and
+moves that card to the project board's **Ready** column, unassigned — which is exactly where the
+automatic dev cycle picks work up. It does not rely on anyone's notification settings: Actions
+e-mail for a watched repo defaults to *Don't notify* and a scheduled run is not a "participating"
+conversation, so waiting for the inbox is how a broken macOS stays broken for months. The board part
+needs a `PROJECTS_TOKEN` repository secret (fine-grained PAT, Projects read/write), because
+`GITHUB_TOKEN` has no Projects access at all; without it the issue is still opened and the run log
+says plainly that the card was left for a human. The card is verified by reading the column back
+from the mutation's own response, and a manual run with `force_failure` drills the whole reporter
+end to end and then closes the issue and removes its card again.
+
 Triggers for the gating CI: pushes to `dev` and `main`, a **weekly scheduled run against `main`** —
 the suite asserts on the runner's keepassxc-cli behavior and runners auto-update
 KeePassXC, so a red scheduled run with zero commits means upstream CLI drift, not
