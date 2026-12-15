@@ -56,6 +56,11 @@ reader asks keepassxc-cli to put one entry's password on **your desktop clipboar
 keepassxc-cli clears it again ~10 seconds later. The value is written inside keepassxc-cli's own
 process — it never enters the agent's server, the reader's protocol files, or the tool result.
 
+**A copy never outlives its session.** Close the reader while a copy is still counting down and the
+window says so (`this session is ending — clearing that copy now`), the clipboard is cleared, and the
+reader exits. Nothing is left holding your password after the window is gone, and nothing clears your
+clipboard a few seconds later behind a process you cannot see.
+
 **You allow it one entry at a time.** Before any copy, the agent must ask, and the question appears
 in the reader window, naming the entry:
 
