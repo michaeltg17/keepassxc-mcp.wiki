@@ -49,14 +49,43 @@ without one skips — nobody has to remember which platforms "should" work.
 dotnet test
 ```
 
+### The Linux half, locally (the part Windows cannot fake)
+
+Some of the suite can only be proven on Linux, because it is a property of the OS's terminal driver and
+not of this code: a POSIX pty handing **Ctrl+C** to the app (`ISIG` → SIGINT → the app's handler), and
+keepassxc-cli's clipboard under **Xvfb + xclip**. On Windows the test pty delivers the byte `0x03` as
+neither a key nor a signal — that test says so and skips there, and Linux runs it for real.
+
+So the Linux environment lives in `docker/Dockerfile.test`, and the same image is used twice — CI builds
+it, and this wrapper builds it against your working tree:
+
+```sh
+./docker/test-linux-docker.ps1                              # the whole Linux leg
+./docker/test-linux-docker.ps1 -Filter ConsentKeystroke     # one class: the inner loop
+./docker/test-linux-docker.ps1 -Shell                       # inside the image, to debug the image
+```
+
+The entrypoint copies the tree to `/work` and drops `bin`/`obj` first, so a container run never writes
+Linux binaries into the same build output your Windows leg uses (this repo has already been fooled once
+by a silently stale binary). `/src` is mounted read-only, `--init` is passed because the reader's
+child-process tests need a reaping PID 1, and `CACHE_BUST` (the ISO week) keys the apt layer: fresh
+package versions weekly, fast runs within a week.
+
+This is **not** local CI and it changes no coverage: it is Linux only. The Windows leg stays on Windows
+— its real desktop clipboard and its real console are the thing it tests — and macOS stays advisory.
+The gate, the job matrix and the check names are exactly as before.
+
 ## CI
 
 **The gate is two platforms: windows-latest + ubuntu-latest**
 ([`ci.yml`](https://github.com/michaeltg17/keepassxc-mcp/blob/main/.github/workflows/ci.yml)):
-`apt-get install keepassxc xclip xvfb` / `choco install keepassxc`, with `KEEPASSXC_CLI` pointed at
-the Windows install path. On Linux the test step runs under `xvfb-run -a` — a fake X server, no
-desktop — because `clip` needs a clipboard *provider*, not a display, and that is the cheapest way to
-make the clipboard tests real there instead of skipped.
+the Windows leg installs KeePassXC with `choco` and runs on the runner, with `KEEPASSXC_CLI` pointed at
+the install path. The Linux leg builds `docker/Dockerfile.test` and runs the suite **inside that image**
+— the SDK, `keepassxc xclip xvfb xauth` from the same Ubuntu archive the runner serves, and the test
+command (`xvfb-run -a dotnet test -c Release`) in its entrypoint. `clip` needs a clipboard *provider*,
+not a display, and Xvfb + `xclip` are the cheapest way to make those tests real there instead of
+skipped. The entrypoint prints `dotnet --version` and `keepassxc-cli --version` first, so which
+environment a run actually used is in its log rather than in this page, which would go stale.
 
 **macOS is advisory and separate**
 ([`macos.yml`](https://github.com/michaeltg17/keepassxc-mcp/blob/main/.github/workflows/macos.yml)):
