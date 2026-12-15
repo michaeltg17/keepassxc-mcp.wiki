@@ -49,6 +49,12 @@ without one skips — nobody has to remember which platforms "should" work.
 dotnet test
 ```
 
+Which SDK builds it is not a matter of taste: `global.json` pins an exact SDK version with
+`rollForward: disable`. Every CI leg installs from that file, the Linux image tag is built from it, and the
+container's entrypoint refuses to run if the image and the pin disagree — so the three legs and the shipped
+binaries compile with one compiler. A dev machine with a different SDK gets a loud "A compatible .NET SDK
+was not found" instead of a quiet difference; install the pinned SDK or bump the pin in one commit.
+
 ### The Linux half, locally (the part Windows cannot fake)
 
 Some of the suite can only be proven on Linux, because it is a property of the OS's terminal driver and
@@ -56,13 +62,13 @@ not of this code: a POSIX pty handing **Ctrl+C** to the app (`ISIG` → SIGINT �
 keepassxc-cli's clipboard under **Xvfb + xclip**. On Windows the test pty delivers the byte `0x03` as
 neither a key nor a signal — that test says so and skips there, and Linux runs it for real.
 
-So the Linux environment lives in `docker/Dockerfile.test`, and the same image is used twice — CI builds
+So the Linux environment lives in `ci/Dockerfile.test`, and the same image is used twice — CI builds
 it, and this wrapper builds it against your working tree:
 
 ```sh
-./docker/test-linux-docker.ps1                              # the whole Linux leg
-./docker/test-linux-docker.ps1 -Filter ConsentKeystroke     # one class: the inner loop
-./docker/test-linux-docker.ps1 -Shell                       # inside the image, to debug the image
+./ci/test-linux-docker.ps1                              # the whole Linux leg
+./ci/test-linux-docker.ps1 -Filter ConsentKeystroke     # one class: the inner loop
+./ci/test-linux-docker.ps1 -Shell                       # inside the image, to debug the image
 ```
 
 The entrypoint copies the tree to `/work` and drops `bin`/`obj` first, so a container run never writes
@@ -81,7 +87,7 @@ The gate, the job matrix and the check names are exactly as before.
 **The gate is two platforms: windows-latest + ubuntu-latest**
 ([`ci.yml`](https://github.com/michaeltg17/keepassxc-mcp/blob/main/.github/workflows/ci.yml)):
 the Windows leg installs KeePassXC with `choco` and runs on the runner, with `KEEPASSXC_CLI` pointed at
-the install path. The Linux leg builds `docker/Dockerfile.test` and runs the suite **inside that image**
+the install path. The Linux leg builds `ci/Dockerfile.test` and runs the suite **inside that image**
 — the SDK, `keepassxc xclip xvfb xauth` from the same Ubuntu archive the runner serves, and the test
 command (`xvfb-run -a dotnet test -c Release`) in its entrypoint. `clip` needs a clipboard *provider*,
 not a display, and Xvfb + `xclip` are the cheapest way to make those tests real there instead of

@@ -30,7 +30,8 @@ running them — nothing else changes.
 
 ### Build from source
 
-Needs **.NET 11**:
+Needs **.NET 11** — the exact SDK version is pinned in `global.json`, so `dotnet` asks for that one
+and says so clearly if your machine does not have it.
 
 ```sh
 git clone https://github.com/michaeltg17/keepassxc-mcp
