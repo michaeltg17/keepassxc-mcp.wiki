@@ -40,6 +40,12 @@ the agent's server. While it is open the agent may use:
 - `vault_copy <path>` → puts that entry's **password on your clipboard** for ~10 s so it can be
   pasted — only if you allowed it
 
+Everything in that window is answered by a keystroke — the Enter gate, the master password, the copy
+question. There is deliberately no second, scripted way to answer it: `reader` (like `promote`) refuses
+a piped stdin, says why, and exits 2, so a script can never type your master password or grant a copy
+on your behalf. If you are working through an agent, `keepassxc-mcp reader-window` — or asking it for
+`vault_reader_open` — is how a real window appears.
+
 The session closes with Ctrl+C in its window (in a *real* terminal — embedded terminal
 panes in agent apps may not deliver the interrupt), when the agent calls
 `vault_reader_close`, after 10 idle minutes, or when the agent's server exits. It can

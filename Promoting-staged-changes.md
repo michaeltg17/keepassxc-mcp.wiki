@@ -23,7 +23,7 @@ Requested 2026-11-16T03:00:00Z by vault_promote:
   entry      Inbox/Legal/Contract
   attachment Inbox/Legal/Contract :: contract.pdf (3072 B, sha256 9f2a…)
 
-Merge these 1 entries into /vaults/passwords.kdbx? [y/N] y
+Merge these 1 entries into /vaults/passwords.kdbx? [y/N]y
 Master password for the main vault (attempt 1/3, input hidden): *****
 
 merge --dry-run (computed now against the current main vault):
@@ -36,13 +36,16 @@ OK: 1 entries promoted to the main vault; staging flushed; pending request clear
 ## Order of operations
 
 1. Print the identity banner (own exe path + sha256) and wait for the human to press
-   Enter in the window (skipped only when stdin is redirected, i.e. tests).
+   Enter in the window. `promote` (and `reader`) only run at a real terminal: with a piped
+   stdin they explain that and exit 2, rather than letting a script answer for the human.
 2. Load `pending-request.json`; refuse if none.
 3. Warn if the main kdbx's mtime changed since the last promote (written by the GUI or a
    sync tool outside this flow).
 4. Print the staged manifest: every entry path plus attachment name/size/sha256.
-5. Confirm `y/N`, then read the master password with echo off (masked `ReadKey` loop),
-   **up to 3 attempts**: a wrong or empty password is probed with a read-only dry-run, so
+5. Confirm `y/N` — ONE key, no Enter: only `y` says yes, and Enter, Esc or any other key
+   means no, so nobody gets a merge they did not press. Then read the master password with echo off
+   (masked `ReadKey` loop), **up to 3 attempts**: a wrong or empty password is probed with a
+   read-only dry-run, so
    a typo costs nothing, shows its (redacted) CLI error, and re-prompts as
    `attempt 2/3`… Three failures stop cleanly — staging, request and vault untouched,
    exit 1 — and the next `promote` run starts fresh at attempt 1.

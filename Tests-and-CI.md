@@ -6,15 +6,16 @@ pointing at them, both main variants: password-only and password+keyfile).
 
 - **CLI wrapper tests** — stdin passwords, keyfile combo, attachment round-trip with
   sha256 comparison against the bytes actually stored in the kdbx, dry-run-vs-merge.
-- **CLI approver e2e** — `keepassxc-mcp promote` as a child process with fed stdin
-  (`y\n<pw>\n`): asserts the dry-run diff, the merge, attachment hashes, staging flush,
-  request cleared, state recorded. Deny path (`n`), wrong password, and "no pending
-  request" are covered too.
+- **CLI approver e2e** — `keepassxc-mcp promote` in a real terminal window (a pty), answered with
+  keystrokes: Enter at the review gate, `y`, the master password typed one key at a time. Asserts the
+  dry-run diff, the merge, attachment hashes, staging flush, request cleared, state recorded. Deny
+  path (`n`), wrong passwords (three attempts, and giving up with Ctrl+C), and "no pending request"
+  are covered too.
 - **MCP e2e** — launches the built exe in mcp mode and speaks stdio JSON-RPC through the
   official SDK client: initialize → tools/list → `vault_stage_entry` → `vault_list_staged`
   → `vault_promote`, asserting recorded sha256/size and that the main vault stays
   untouched.
-- **Reader + clipboard e2e** — a real `reader` process with the password fed on stdin, driven
+- **Reader + clipboard e2e** — a real `reader` window, its master password typed key by key, driven
   over the exact file protocol; `vault_copy_allow`/`vault_copy` through MCP with the real OS clipboard
   read back by the test. The two claims asserted together: the value **does** reach the desktop, and
   it appears in **nothing** the agent can read (tool receipt, protocol-file bytes on disk, window
@@ -25,13 +26,20 @@ pointing at them, both main variants: password-only and password+keyfile).
   **a yes that still stands is never asked about again** (with or without `again:true`, and the
   window records the attempt), a spent one-time permission can be re-asked and that prompt names the
   answer it replaces, no answer grants nothing (and leaves the session usable), and a wrong path
-  produces no prompt at all — the human's keystrokes are pre-fed on stdin, in prompt order. The
+  produces no prompt at all — the human's keystrokes are typed at each prompt as it appears, through
+  a real pseudo-terminal (ConPTY on Windows, a POSIX pty on Linux), never pre-fed into a pipe. The
   tool-list test is set-equality, which is also the guard that no clipboard-*read* tool ever sneaks
   in.
 - **status mode** — config shown, `stagingPassword` never present in output.
 
 The suite **skips itself** when keepassxc-cli is unavailable (the plan's prereq gate);
-set `KEEPASSXC_CLI=/path/to/keepassxc-cli` to point it explicitly. The clipboard tests skip on
+set `KEEPASSXC_CLI=/path/to/keepassxc-cli` to point it explicitly. The window tests skip on their
+own gate (`RequiresPtyFact`) — a host that cannot create a pty says so in the skip reason rather
+than reporting a green run that never exercised a terminal. One gesture is platform-bound and the
+suite says which: writing 0x03 into a Windows ConPTY reaches the child as neither a key nor a console
+signal, so the Ctrl+C test reports that and skips there, while the Linux half of the gate drives it
+through a real pty; what an actual terminal emulator sends stays the manual check in `MANUAL_TEST.md`.
+The clipboard tests skip on
 their own gate (`RequiresClipboardFact`), which **probes** rather than guesses: it runs a real
 `clip` round-trip on a throwaway database and skips with the CLI's own error if the environment has
 no clipboard provider. Same for the OS: Linux under Xvfb with `xclip` passes, headless Linux
