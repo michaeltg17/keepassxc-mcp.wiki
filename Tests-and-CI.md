@@ -68,8 +68,9 @@ it, and this wrapper builds it against your working tree:
 The entrypoint copies the tree to `/work` and drops `bin`/`obj` first, so a container run never writes
 Linux binaries into the same build output your Windows leg uses (this repo has already been fooled once
 by a silently stale binary). `/src` is mounted read-only, `--init` is passed because the reader's
-child-process tests need a reaping PID 1, and `CACHE_BUST` (the ISO week) keys the apt layer: fresh
-package versions weekly, fast runs within a week.
+child-process tests need a reaping PID 1, and `CACHE_BUST` (the ISO week) keys the apt layer **for local
+runs**: fast within a week, fresh package versions the next week. In CI that layer is rebuilt every run
+anyway — a runner's image cache starts empty — which is why the CI environment is fresh regardless.
 
 This is **not** local CI and it changes no coverage: it is Linux only. The Windows leg stays on Windows
 — its real desktop clipboard and its real console are the thing it tests — and macOS stays advisory.
