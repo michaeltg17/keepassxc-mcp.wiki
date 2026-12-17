@@ -48,6 +48,12 @@ Behaviors verified against KeePassXC 2.7.x–2.8.x (`keepassxc-cli`) while build
   `xvfb-run` with `xclip` installed writes the value and `xclip -selection clipboard -o` reads it
   back — which is why the test capability is probed at runtime instead of branched on OS.
   `-a <attribute>` (default `password`) and `-t` (TOTP) exist; the tool exposes neither yet.
+- `show -s` / `--show-protected` prints the **password in clear text** (verified 2.8.0 Windows,
+  2026-12-16: plain `show` and `--all` print `Password: PROTECTED`, `-a Password` alone prints an
+  empty value, `-s -a Password` prints the value). So a reveal flow is technically available —
+  and is deliberately not used: no flow of this program puts a vault value in model context
+  (SECURITY.md inv. 12, SPEC.md section C). The one use for it is a human checking a value by hand
+  in a terminal.
 - `export` supports only `xml|csv|html` (no json) — structured reads come from parsing
   `ls`/`show` output.
 - A fresh `db-create` database has a single root group; entry/group paths given to

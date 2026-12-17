@@ -120,9 +120,10 @@ What you will see:
 field), and must not read it back — not with a vault tool, not with a shell command, not even if
 you ask. There is deliberately no tool that reads the clipboard, and that is not shyness: a
 clipboard read would put a password in the model's context with no provenance record and no
-rotation prompt, which is the one guarantee this tool exists to keep. If a task genuinely needs
-the value itself, the agent should say so and ask you — the sanctioned path for that is a
-`reveal`-style read that tags the entry `seen-by-model`, and it is not built yet.
+rotation prompt, which is the one guarantee this tool exists to keep. There is no other route
+either: no tool in this server hands a vault password to the model, and none is planned. If a task
+genuinely needs the value itself rather than a paste, the agent says so and asks you — opening the
+entry in the KeePassXC desktop app is your action, not the agent's.
 
 This opens no new trust boundary: you typed the master key into a window the agent cannot read, you
 allowed this exact entry, and the value lands on the same clipboard a manual Ctrl+C in the
