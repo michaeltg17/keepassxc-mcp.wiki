@@ -39,9 +39,13 @@ the agent's server. While it is open the agent may use:
   clipboard (see the next section)
 - `vault_copy <path>` → puts that entry's **password on your clipboard** for ~10 s so it can be
   pasted — only if you allowed it
+- `vault_pipe_allow <path> <command> <args>` → asks you, in that window, to allow that entry's password
+  going to that **exact command's standard input** (see the section after that)
+- `vault_pipe <path> <command> <args>` → runs it, value on stdin, output masked — only if you allowed it
 
 Everything in that window is answered by a keystroke — the Enter gate, the master password, the copy
-question. There is deliberately no second, scripted way to answer it: `reader` (like `promote`) refuses
+question, the command question. There is deliberately no second, scripted way to answer it: `reader`
+(like `promote`) refuses
 a piped stdin, says why, and exits 2, so a script can never type your master password or grant a copy
 on your behalf. If you are working through an agent, `keepassxc-mcp reader-window` — or asking it for
 `vault_reader_open` — is how a real window appears.
@@ -51,9 +55,10 @@ panes in agent apps may not deliver the interrupt), when the agent calls
 `vault_reader_close`, after 10 idle minutes, or when the agent's server exits. It can
 never write anything to the vault: reads never bypass the approval gate. Only one read session can
 be open at a time — a second `reader` refuses to start while one is live, because each window holds
-its own clipboard permissions and they would answer the same queue. The close summary counts what
+its own copy and command permissions and they would answer the same queue. The close summary counts what
 the session did: `vault writes : 0`, `copy asks : N`, `clipboard copies : N` with one line per
-entry saying how many copies you had allowed.
+entry saying how many copies you had allowed, and `pipe asks : N`, `commands run : N` with one line per
+entry-and-command pair.
 
 ## Getting a value out for a paste: `vault_copy_allow` + `vault_copy`
 
@@ -130,6 +135,63 @@ allowed this exact entry, and the value lands on the same clipboard a manual Ctr
 KeePassXC desktop app would use. What differs is that it clears itself, every step is logged, and
 nothing you did not allow can be copied at all. The agent also will not paste into a
 field that renders as plaintext (page text comes back to it) — masked inputs only.
+
+## Running a command with a password: `vault_pipe_allow` + `vault_pipe`
+
+A clipboard is useless when there is nothing to paste into. The other half of "log in for me" is: a
+program has to *receive* the secret — `docker run -i <image> --hash-password` writing a verifier into a
+file, a CLI that reads a token from stdin, a script that posts it somewhere. That is what this pair
+does: the reader reads one entry's password and runs **one command you approved** with that value on
+its **standard input**, then answers with the command's exit code and its output with the value masked.
+
+The value goes on stdin, and that choice is the design:
+
+- **not an argument** — an argument is visible in the process list, in shell history, in a crash dump,
+  and in any error message that echoes the command line;
+- **not the environment** — a child's environment block stays readable for its whole lifetime
+  (`/proc/<pid>/environ`, and `ps e`), long after the one place it was needed;
+- **stdin** — written once, read once, and when the pipe closes there is no addressable copy left.
+
+**You allow the command, not just the entry.** The question appears in the reader window with the whole
+command line, because a command can do more with a password than show it to you:
+
+```
+Run a command with the password for 'Services/infra/docker-ui' on its standard input?
+   command  : ssh -o BatchMode=yes unique@192.168.1.46 "docker run --rm -i myimage --hash-password"
+   the password goes on that command's standard input only — never an argument,
+   never its environment — and whatever it prints comes back to the agent masked
+   [y = just this one run · a = this command, whole session · n = no · any other key changes nothing]
+```
+
+The keys mean the same as in the copy prompt, but the permission is narrower: **that entry with that
+exact command**, name and every argument. `a` means "you may keep running *this* command with this
+password" — which is what rotating a credential repeats — while a command that differs by one argument
+is a new question. No shell is involved, so an argument you approved cannot quietly become a second
+command.
+
+What you will see:
+
+- the tool answers with the exit code and the command's stdout/stderr **with the value replaced**
+  (`[REDACTED]`), never the value itself. A command that transforms it — hashes it, encodes it — may
+  return that transformed form, and that is the point of such a command; it is also why you read the
+  command line before it runs;
+- the **reader window** logs every ask, grant, refusal and run with the exact command line
+  (`pipe ask : …`, `pipe allow : … — allowed: this command, for the whole session`,
+  `pipe run : … (up to 30 s · stdin only · output masked)`, `exit 0`), and the close summary counts
+  `pipe asks` and `commands run` separately from clipboard copies — handing a password to a program is
+  a different event from pasting one;
+- the value exists in the reader's memory only for the length of that one call; nothing here writes it
+  to a file, and no copy is kept after the run;
+- each run is time-bounded (30 s by default, up to 300 s if the agent says it needs longer) and on a
+  timeout the command's whole process tree is stopped, so nothing you allowed keeps running out of
+  sight;
+- a run for a command you never allowed is refused — with a note when you *did* allow a similar one,
+  since that is the common case.
+
+**What you are granting, plainly:** that command runs as you, on this machine, with your normal
+permissions. It may write a file or open a network connection. The review is reading the command line
+and pressing `a`; there is deliberately no allow-list in a config file you would be asked to trust
+instead.
 
 ## Secret flows: putting values in without anyone seeing them
 

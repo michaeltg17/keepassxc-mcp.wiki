@@ -48,10 +48,10 @@ JSON-RPC and can never prompt on a terminal, so approval lives in a separate mod
 
 | Command                  | Who runs it  | What it does                                                        |
 | ------------------------ | ------------ | ------------------------------------------------------------------- |
-| `keepassxc-mcp`          | the agent    | stdio MCP server: `vault_stage_entry`, `vault_list_staged`, `vault_staged_remove`, `vault_promote`, `vault_open_approver`, `vault_reader_open/close`, `vault_search`, `vault_get`, `vault_generate`, `vault_stage_value`, `vault_rotate`, `vault_audit` |
+| `keepassxc-mcp`          | the agent    | stdio MCP server: `vault_stage_entry`, `vault_list_staged`, `vault_staged_remove`, `vault_promote`, `vault_open_approver`, `vault_reader_open/close`, `vault_search`, `vault_get`, `vault_copy_allow`, `vault_copy`, `vault_pipe_allow`, `vault_pipe`, `vault_generate`, `vault_stage_value`, `vault_rotate`, `vault_audit` |
 | `keepassxc-mcp promote`  | the human    | reviews the request + a **live** `merge --dry-run` diff, confirms, types the master password |
 | `keepassxc-mcp promote-window` | either | opens `promote` in a new visible terminal window (a launcher only — it pipes nothing; a human still types everything there) |
-| `keepassxc-mcp reader`   | the human    | opens a main-vault **read** session: types the master password once; the agent may then read entry paths and metadata — never values |
+| `keepassxc-mcp reader`   | the human    | opens a main-vault **read** session: types the master password once; the agent may then read entry paths and metadata — never values, unless you allow one specific copy (clipboard) or one specific command (its standard input) in this window |
 | `keepassxc-mcp reader-window` | either  | opens `reader` in a new visible terminal window (same launcher rule) |
 | `keepassxc-mcp generate` | either       | generates a new secret inside keepassxc-cli and stages it — the value is never printed |
 | `keepassxc-mcp stage`    | either       | `echo <value> \| keepassxc-mcp stage --label …` — pipe a service-minted value into staging without any agent seeing it |
@@ -69,7 +69,7 @@ and it reflects any edits made to the main vault in the meantime.
 
 - [Setup and Use](Setup-and-Use) — build, `config.json`, OpenCode registration, `status`
 - [Promoting staged changes](Promoting-staged-changes) — the human approver flow
-- [Reading and secret values](Reading-and-secret-values) — reader session, generate/stage/rotate, the password-field rule
+- [Reading and secret values](Reading-and-secret-values) — reader session, the two value channels (a paste to your clipboard, a command's standard input), generate/stage/rotate, the password-field rule
 - [Console output](Console-output) — how the terminal renders (one style), and why piped output stays plain text
 - [Security model](https://github.com/michaeltg17/keepassxc-mcp/blob/main/SECURITY.md) — the honest version, invariants, non-protections
 - [keepassxc-cli notes](keepassxc-cli-notes) — behaviors verified against KeePassXC 2.7.x
