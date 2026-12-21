@@ -50,6 +50,16 @@ their own gate (`RequiresClipboardFact`), which **probes** rather than guesses: 
 no clipboard provider. Same for the OS: Linux under Xvfb with `xclip` passes, headless Linux
 without one skips — nobody has to remember which platforms "should" work.
 
+### What the manual drill is for
+
+`MANUAL_TEST.md` is deliberately short. It contains only what no automated run can produce: the
+**installed** binary rather than the build output, a real vault, a real desktop clipboard, a real
+terminal you opened, and a human deciding whether the screen reads as intended. Everything else it used
+to ask a person to walk is listed at the bottom of that file with the test class that proves it — the
+point of that list is that a green suite is not a reason to re-do a step by hand, and a future release
+does not quietly re-add one. If a manual step seems worth adding back, the honest question first is
+which test cannot prove it.
+
 ```sh
 dotnet test
 ```
