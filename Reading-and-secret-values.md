@@ -52,7 +52,9 @@ on your behalf. If you are working through an agent, `keepassxc-mcp reader-windo
 
 The session closes with Ctrl+C in its window (in a *real* terminal — embedded terminal
 panes in agent apps may not deliver the interrupt), when the agent calls
-`vault_reader_close`, after 10 idle minutes, or when the agent's server exits. It can
+`vault_reader_close`, after its idle timeout (default 10 idle minutes; set your own with
+`readerIdleMinutes` — the number in the window's banner is the number it will use), or when the
+agent's server exits. It can
 never write anything to the vault: reads never bypass the approval gate. Only one read session can
 be open at a time — a second `reader` refuses to start while one is live, because each window holds
 its own copy and command permissions and they would answer the same queue. The close summary counts what

@@ -52,7 +52,8 @@ on Linux/macOS (or set `KEEPASSXC_MCP_CONFIG` to the file or its directory):
   "stagingVaultPath": "/vaults/staging.kdbx",
   "stagingPassword": "any-string-kdbx-requires-a-password",
   "keepassxcCliPath": "keepassxc-cli",
-  "allowAgentApproverWindow": true
+  "allowAgentApproverWindow": true,
+  "readerIdleMinutes": 10
 }
 ```
 
@@ -63,6 +64,11 @@ on Linux/macOS (or set `KEEPASSXC_MCP_CONFIG` to the file or its directory):
 - `allowAgentApproverWindow` (default true): lets the agent open the approver **window**
   (`vault_open_approver` / `promote-window`) after you agree in chat. Set false for
   strict human-launch mode — the human must always type `keepassxc-mcp promote`.
+- `readerIdleMinutes` (default 10, allowed **1–240**): how long a reader **window** waits for the
+  next read before it closes itself and lets the main-vault password go. It is a setting because that
+  is the lifetime of a process holding your main vault unlocked, and because the window's banner and
+  `status` print the number — what is advertised is what runs. Outside 1–240 the config is
+  **refused**, never quietly clamped: a corrected number would be a number you never wrote.
 - The console has one rendering and no setting for it. An older config that still has a
   `"consoleTheme"` key can keep it — the key is quietly ignored. Piped output is always
   plain text regardless. See [Console output](Console-output).
