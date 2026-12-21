@@ -24,9 +24,8 @@ bytes, and nothing in the rendering can ever change what a tool output *says*.
 
 There is exactly one visual style and no setting for it: every section is drawn as a
 titled square-cornered card, and every human decision step (confirming a merge,
-unlocking a read session) sits in the same kind of box. A config that still contains an
-old `"consoleTheme"` key simply has it ignored — no error, no warning. There is no
-custom palette: the documented screenshots always match what you see.
+unlocking a read session) sits in the same kind of box. There is no custom palette: the
+documented screenshots always match what you see.
 
 Color is semantic, never decorative: purple marks structure (card titles), grey is
 border and secondary text, warm orange marks anything the human should act on, warnings

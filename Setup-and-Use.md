@@ -69,9 +69,8 @@ on Linux/macOS (or set `KEEPASSXC_MCP_CONFIG` to the file or its directory):
   is the lifetime of a process holding your main vault unlocked, and because the window's banner and
   `status` print the number — what is advertised is what runs. Outside 1–240 the config is
   **refused**, never quietly clamped: a corrected number would be a number you never wrote.
-- The console has one rendering and no setting for it. An older config that still has a
-  `"consoleTheme"` key can keep it — the key is quietly ignored. Piped output is always
-  plain text regardless. See [Console output](Console-output).
+- The console has one rendering and no setting for it. Piped output is always plain text
+  regardless. See [Console output](Console-output).
 - The main vault password is *not a config field*. It never exists in config, on disk,
   or anywhere the agent process can read it.
 
