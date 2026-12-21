@@ -161,6 +161,8 @@ The value goes on stdin, and that choice is the design:
 - **not the environment** — a child's environment block stays readable for its whole lifetime
   (`/proc/<pid>/environ`, and `ps e`), long after the one place it was needed;
 - **stdin** — written once, read once, and when the pipe closes there is no addressable copy left.
+  The bytes are exactly the value then one line feed — never a carriage return, so a program that reads
+  a line receives the value and not a line ending of its own to strip.
 
 **You allow the command, not just the entry.** The question appears in the reader window with the whole
 command line, because a command can do more with a password than show it to you:
