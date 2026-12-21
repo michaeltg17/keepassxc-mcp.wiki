@@ -93,13 +93,23 @@ Copy the password for 'Network/router-admin'?
   an entry you allowed (one copy pending, or the whole session) is answered from the earlier
   decision and only logged in the window. A session permission therefore ends when the window ends,
   never by re-asking.
-- **saying nothing** — after 2 minutes the question is dropped, nothing is granted, and the agent is
-  told to ask you in chat instead.
+- **saying nothing is not an answer either.** After 2 minutes the question is dropped, nothing is
+  granted, and the agent is told to ask you in chat instead. And it undoes nothing: when the question
+  was a re-ask, whatever you decided earlier keeps standing, exactly as sticky, and the window records
+  an unanswered question instead of a decision you never made
+  (`clipboard none : … — nobody answered: your earlier answer still stands …`). Stepping away from the
+  window has never changed your mind here.
 
 The only two questions that can come back to you are a no you are reconsidering, and a fresh copy
 after a one-time permission was used up. Either one opens by naming the answer it replaces —
 `you said no to this entry earlier in this session — this answer replaces it` — so a second prompt
 never looks like a first one.
+
+What the agent is told is which of three things happened: the question reached you and you answered
+it, it reached you and you were not there, or it was answered from your earlier decision without
+interrupting you at all. That distinction is not decoration: the answer on its own cannot carry it —
+a no you have just reversed and a yes that had been standing are both "allowed for this session" —
+and an agent that cannot tell them apart starts reporting decisions you never made.
 
 There is no "any entry" permission, and there never will be: one entry, one decision. Permissions
 live in the reader window's process only — never on disk — so they cannot outlive the session. The

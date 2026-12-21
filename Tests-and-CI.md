@@ -25,7 +25,9 @@ pointing at them, both main variants: password-only and password+keyfile).
   only reopened by a deliberate re-ask, **any other key decides nothing** (the question stays open),
   **a yes that still stands is never asked about again** (with or without `again:true`, and the
   window records the attempt), a spent one-time permission can be re-asked and that prompt names the
-  answer it replaces, no answer grants nothing (and leaves the session usable), and a wrong path
+  answer it replaces, no answer grants nothing (and leaves the session usable), **an unanswered re-ask
+  leaves the earlier decision standing** rather than cancelling it — and the agent's receipt says
+  whether the human was asked at all, which the grant name alone cannot say, and a wrong path
   produces no prompt at all — the human's keystrokes are typed at each prompt as it appears, through
   a real pseudo-terminal (ConPTY on Windows, a POSIX pty on Linux), never pre-fed into a pipe. The
   tool-list test is set-equality, which is also the guard that no clipboard-*read* tool ever sneaks
