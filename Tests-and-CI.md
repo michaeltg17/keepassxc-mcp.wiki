@@ -37,10 +37,13 @@ pointing at them, both main variants: password-only and password+keyfile).
 The suite **skips itself** when keepassxc-cli is unavailable (the plan's prereq gate);
 set `KEEPASSXC_CLI=/path/to/keepassxc-cli` to point it explicitly. The window tests skip on their
 own gate (`RequiresPtyFact`) — a host that cannot create a pty says so in the skip reason rather
-than reporting a green run that never exercised a terminal. One gesture is platform-bound and the
-suite says which: writing 0x03 into a Windows ConPTY reaches the child as neither a key nor a console
-signal, so the Ctrl+C test reports that and skips there, while the Linux half of the gate drives it
-through a real pty; what an actual terminal emulator sends stays the manual check in `MANUAL_TEST.md`.
+than reporting a green run that never exercised a terminal. One gesture is terminal-bound and the
+suite says which host, never which OS: writing 0x03 into the ConPTY of a Windows **desktop** host
+reaches the child as neither a key nor a console signal, so on that machine the Ctrl+C test reports
+that and skips — while the GitHub `windows-latest` runner's ConPTY does deliver the interrupt and its
+leg runs the test and passes it (0 skipped there, at 77/77 as far back as Dec 17), and a POSIX pty
+delivers it as SIGINT. What an actual terminal emulator sends stays the manual check in
+`MANUAL_TEST.md`.
 The clipboard tests skip on
 their own gate (`RequiresClipboardFact`), which **probes** rather than guesses: it runs a real
 `clip` round-trip on a throwaway database and skips with the CLI's own error if the environment has
@@ -60,9 +63,12 @@ was not found" instead of a quiet difference; install the pinned SDK or bump the
 ### The Linux half, locally (the part Windows cannot fake)
 
 Some of the suite can only be proven on Linux, because it is a property of the OS's terminal driver and
-not of this code: a POSIX pty handing **Ctrl+C** to the app (`ISIG` → SIGINT → the app's handler), and
-keepassxc-cli's clipboard under **Xvfb + xclip**. On Windows the test pty delivers the byte `0x03` as
-neither a key nor a signal — that test says so and skips there, and Linux runs it for real.
+not of this code: keepassxc-cli's clipboard under **Xvfb + xclip**, and the Ctrl+C gesture where the
+terminal is the one that refuses to pass it on — a POSIX pty hands it over as `ISIG` → SIGINT → the
+app's handler, and the CI Windows runner's ConPTY passes the byte through, so that leg runs the test and
+passes it. It is a **Windows desktop console** host where the test pty delivers `0x03` as neither a key
+nor a signal; there, that test says so and skips. Name the host, never the OS — a green Windows leg is
+not evidence that this code was never asked about Ctrl+C.
 
 So the Linux environment lives in `ci/Dockerfile.test`, and the same image is used twice — CI builds
 it, and this wrapper builds it against your working tree:
