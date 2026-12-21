@@ -181,7 +181,12 @@ source of truth, and merging a PR that bumps it to a version with no published
 single-file RID assets + `SHA256SUMS.txt` and create the release from the merged
 PR's description. Merges that don't bump `<Version>` no-op. Tag and binaries can
 never disagree: the `v<Version>` tag is created pointing at exactly the commit
-that built them.
+that built them, and both carry the same string by construction — one step
+(`.github/actions/read-version`) reads `<Version>` **once**, and its output feeds
+the tag check, the asset filenames and the build's `-p:Version=`. The shared build
+action takes that version as a required input and stops the run if it is empty
+rather than quietly re-reading the csproj itself, so a broken grep fails loudly
+instead of publishing `keepassxc-mcp--win-x64.zip` beside a release titled `v0.5.0`.
 
 Recovery: a failed release job is re-run from the Actions UI (idempotent — it
 skips if the release already exists). A release shipped with bad assets: delete
