@@ -50,6 +50,38 @@ their own gate (`RequiresClipboardFact`), which **probes** rather than guesses: 
 no clipboard provider. Same for the OS: Linux under Xvfb with `xclip` passes, headless Linux
 without one skips — nobody has to remember which platforms "should" work.
 
+### How a test body is written
+
+Every test body is narrated in one dialect: `//Given` sets up the state, `//When` performs the one
+action, and every independently checked claim starts its own `//Then: <short label>` group. A test
+that checks three things carries three `//Then:` groups, each sitting above the assertions it names:
+
+```csharp
+//Given a main vault entry and a reader window whose prompt will be answered with one keystroke.
+…
+//When the agent copies the entry once
+var first = await ClipboardHarness.CopyAsync(h, "Inbox/OneEntry");
+
+//Then: the grant is real — the value reaches the desktop
+Assert.True(first.Ok, first.Error);
+await ClipboardHarness.AssertClipboardShowsAsync(reader, t => t == secret, "the one allowed copy", 5);
+
+//When it copies the same entry a second time
+var second = await ClipboardHarness.CopyAsync(h, "Inbox/OneEntry");
+
+//Then: it is refused, with the reason the agent can act on — `y` spent itself
+second.Ok.Should().BeFalse("a one-time permission must not cover a second copy");
+```
+
+The label is the point: it is what a reader scanning a red run is looking for, and it is what makes a
+20-assertion test reviewable at all. One blank line separates a group from what comes before it, and the
+marker sits directly on the code it describes — that spacing is part of the shape, not decoration. Text may
+follow a marker on the same line — these comments say
+*why* a fact is worth holding, not only what it checks — but one line never carries two phases, and
+`// and:` / `// but` are prose continuations inside a group, never phase markers. A probe or a guard
+has no phase to name, so it gets no marker rather than a decorative one. (AGENTS.md pins the same
+dialect for agents, with the reference example it was copied from.)
+
 ### What the manual drill is for
 
 `MANUAL_TEST.md` is deliberately short. It contains only what no automated run can produce: the
