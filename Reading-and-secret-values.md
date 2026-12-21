@@ -14,7 +14,8 @@ question is what reaches the agent. This tool's contract is deliberate:
 > field; anything you write into notes the agent can read.**
 
 `vault_get` shows the password line as `PROTECTED` and never includes the value;
-generation and ingest receipts show length + sha256 fingerprint, never the value. The
+generation and ingest receipts name the entry, its UUID and where the value came from —
+never the value, never its length or a hash of it. The
 full table with the honest caveats is in
 [SECURITY.md](https://github.com/michaeltg17/keepassxc-mcp/blob/main/SECURITY.md)
 ("Field visibility").
@@ -228,7 +229,8 @@ instead.
   clears the exposure tag.
 
 Every value written through these flows is tracked locally in `provenance.json`
-(paths, origin tags, sha256 fingerprints — never values). `vault_audit` /
+(paths, UUIDs, origin tags, timestamps — never the value and nothing derived from it).
+`vault_audit` /
 `keepassxc-mcp audit` lists which of your vault secrets were ever visible to a model;
 agents are expected to run it at the end of a task and surface anything flagged. The
 file holds no secrets and can be discarded whenever — worst case is an empty list and

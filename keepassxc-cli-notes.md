@@ -51,9 +51,12 @@ Behaviors verified against KeePassXC 2.7.x–2.8.x (`keepassxc-cli`) while build
 - `show -s` / `--show-protected` prints the **password in clear text** (verified 2.8.0 Windows,
   2026-12-16: plain `show` and `--all` print `Password: PROTECTED`, `-a Password` alone prints an
   empty value, `-s -a Password` prints the value). So a reveal flow is technically available —
-  and is deliberately not used: no flow of this program puts a vault value in model context
-  (SECURITY.md inv. 12, SPEC.md section C). The one use for it is a human checking a value by hand
-  in a terminal.
+  and is deliberately not used for anything the model sees: no flow of this program puts a vault
+  value in model context (SECURITY.md inv. 12, SPEC.md section C). What it is used for is narrow
+  and fixed: handing one approved command its standard input (`vault_pipe`, F13), a human checking
+  a value by hand in a terminal, and the test suite reading a vault with its own CLI child to
+  confirm a value arrived intact. Nothing else asks for it - the second clear-text read the product
+  used to have, which hashed a value for the provenance sidecar, is gone.
 - `export` supports only `xml|csv|html` (no json) — structured reads come from parsing
   `ls`/`show` output.
 - A fresh `db-create` database has a single root group; entry/group paths given to
