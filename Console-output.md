@@ -41,5 +41,10 @@ read session) are drawn as prompt boxes with the key hints next to them (`y` mer
 ever typed there. This changes nothing about how input is read: the password prompt is
 still masked, still hidden from every log, and EOF/Ctrl+C still mean a clean no-op.
 
-When a reader session closes it prints an honest summary: how long it was open, how many
-reads it served, and that it never wrote anything.
+When a reader session closes it prints an honest summary, in three headed records: how long it
+was open, how many reads it served - and **which ones**, under `looked at:` each search term and
+entry path it was asked for, how often, and which of those answers came back an error; then
+`copies, per entry:` with the permission that allowed each; then `commands, per entry:` with the
+exact command that was allowed. It also says the session never wrote to the vault and never read
+your clipboard back. The `looked at:` record is terms and paths, never a value: a password never
+enters this window, so it cannot appear in its summary either.

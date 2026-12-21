@@ -60,7 +60,11 @@ be open at a time — a second `reader` refuses to start while one is live, beca
 its own copy and command permissions and they would answer the same queue. The close summary counts what
 the session did: `vault writes : 0`, `copy asks : N`, `clipboard copies : N` with one line per
 entry saying how many copies you had allowed, and `pipe asks : N`, `commands run : N` with one line per
-entry-and-command pair.
+entry-and-command pair. It also lists what the session looked **at**: every search term and entry path it
+was asked for, how often, and which of those answers came back an error. That list is terms and paths, never
+a value — `search` answers with paths and `get` answers with the password masked, so this window never holds
+a value it could name. Repeats of the same lookup appear once, counted; the protocol files are the complete
+record.
 
 ## Getting a value out for a paste: `vault_copy_allow` + `vault_copy`
 
