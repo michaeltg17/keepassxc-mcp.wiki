@@ -166,7 +166,7 @@ The value goes on stdin, and that choice is the design:
 command line, because a command can do more with a password than show it to you:
 
 ```
-Run a command with the password for 'Services/infra/docker-ui' on its standard input?
+Run a command with the password for 'Services/docker-ui-admin' on its standard input?
    command  : ssh -o BatchMode=yes unique@192.168.1.46 "docker run --rm -i myimage --hash-password"
    the password goes on that command's standard input only — never an argument,
    never its environment — and whatever it prints comes back to the agent masked
