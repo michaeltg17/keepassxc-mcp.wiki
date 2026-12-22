@@ -30,9 +30,10 @@ keepassxc-mcp reader     # in a real terminal; or ask the agent to call vault_re
 ```
 
 It prints an identity banner (its own path + sha256 — verify before typing), waits for
-your Enter, then asks for the master password once (hidden, 3 attempts). The password
-lives only in that separate process; commands and results travel as files, never through
-the agent's server. While it is open the agent may use:
+your Enter, then asks for the master password (hidden), and asks again after every answer that does
+not unlock the vault: nothing counts the tries, and the window never gives up on its own — Ctrl+C in
+that window is the give-up. The password lives only in that separate process; commands and results
+travel as files, never through the agent's server. While it is open the agent may use:
 
 - `vault_search <term>` → matching entry **paths only**
 - `vault_get <path>` → title/username/URL/UUID/notes/attachment names — no password

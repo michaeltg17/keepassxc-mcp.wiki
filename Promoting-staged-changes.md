@@ -24,7 +24,7 @@ Requested 2026-11-16T03:00:00Z by vault_promote:
   attachment Inbox/Legal/Contract :: contract.pdf (3072 B, sha256 9f2a…)
 
 Merge these 1 entries into /vaults/passwords.kdbx? [y/N]y
-Master password for the main vault (attempt 1/3, input hidden): *****
+Master password for the main vault (input hidden): *****
 
 merge --dry-run (computed now against the current main vault):
         Added: '/Passwords/Inbox' (…)
@@ -44,11 +44,12 @@ OK: 1 entries promoted to the main vault; staging flushed; pending request clear
 4. Print the staged manifest: every entry path plus attachment name/size/sha256.
 5. Confirm `y/N` — ONE key, no Enter: only `y` says yes, and Enter, Esc or any other key
    means no, so nobody gets a merge they did not press. Then read the master password with echo off
-   (masked `ReadKey` loop), **up to 3 attempts**: a wrong or empty password is probed with a
-   read-only dry-run, so
-   a typo costs nothing, shows its (redacted) CLI error, and re-prompts as
-   `attempt 2/3`… Three failures stop cleanly — staging, request and vault untouched,
-   exit 1 — and the next `promote` run starts fresh at attempt 1.
+   (masked `ReadKey` loop), **and it asks until a password matches**: a wrong or empty answer is
+   probed with a read-only dry-run, so a typo costs nothing, shows its (redacted) CLI error, and the
+   same prompt comes back. Nothing numbers the tries and nothing stops at the third — an accidental
+   Enter or Esc is just an empty answer, and it spends nothing. The prompt ends when a typed password
+   passes that probe, when the human gives up with Ctrl+C, or when the input itself closes; the last
+   two change nothing at all.
    `-k mainKeyfilePath` is applied automatically when configured.
 6. `keepassxc-cli merge --dry-run` → print the **live** diff → real merge.
 7. Verify every promoted entry and attachment in the main vault (re-export + sha256
@@ -58,5 +59,6 @@ OK: 1 entries promoted to the main vault; staging flushed; pending request clear
 ## Refusals are no-ops
 
 - Ctrl+C or `n` at any prompt → staging, vault and request all untouched.
-- Exit codes: `0` merged, `1` error/no request/3 failed password attempts, `2` denied
-  (`130` on Ctrl+C).
+- Exit codes: `0` merged, `1` error (no request, a failed merge, a verification problem), `2` denied —
+  `n` at the confirm, or the input closing at the password prompt — and `130` on Ctrl+C. There is no
+  exit code for "the password was wrong": the prompt asks again.
