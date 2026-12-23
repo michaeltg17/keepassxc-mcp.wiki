@@ -31,13 +31,28 @@ Behaviors verified against KeePassXC 2.7.x–2.8.x (`keepassxc-cli`) while build
 - `rmdir -q <db> <group>` removes a group **with its entries** (recursive — verified: the
   parked copies went with the bin group), and exits 1 "Group … not found" when the group
   does not exist. That error is the natural no-op for "clear the bin if present".
+  **It does not delete**: verified on 2.8.0 (2026-12-23, #90), it parks the group in *that
+  database's own* Recycle Bin — after `rmdir Services` the tree reads
+  `Recycle Bin/ Gone Services/ infra/ [empty]`. Anything that prunes groups out of a
+  database must therefore prune **before** clearing that database's bin: clearing the bin
+  first leaves the pruned groups alive in it, one merge away that becomes the target's
+  problem (see the `merge` bullet).
 - `merge` copies the source database's structure **wholesale**: every group (empty groups
   appear in the dry-run as `Added: … (Number of entries in group: 0)`) and, if the
   source's Recycle Bin is non-empty, the bin group and its parked copies are carried into
   the target (0.4.0 field: the staging bin appeared in the main vault as
   `/Passwords/Recycle Bin` with six old test entries). Merge takes no hint from "deleted"
-  — sanitize the source file first (promote merges a bin-cleared throwaway copy of
-  staging; the real staging file is never touched until the success flush).
+  — sanitize the source file first (promote merges a throwaway copy of staging with its
+  entry-less groups pruned *and* its bin cleared, in that order; the real staging file is
+  never touched until the success flush). The order is not cosmetic, it is the difference
+  between a clean diff and a wrong one: a source group parked in the source's own bin, with
+  the same group UUID already in the target, makes merge move the **target's** group into
+  the target's bin — `Moved: '/Passwords/Recycle Bin/Services' · Previous location: Services`
+  (measured, #90). Where the pruned group is already identical in the target, merge is a
+  no-op: `Database was not modified by merge operation.`
+  Path space: the merge diff prints **absolute** paths including the root group's name
+  (`db create` names it `Passwords`), while `ls -q -R -f` prints root-relative paths and
+  never prints the root group itself. Do not feed a diff path to `rmdir`.
 - `clip -q <db> <entry> <ttl>` copies the entry's password to the OS clipboard and clears it after
   the TTL (verified on 2.8.0 Windows and 2.7.6 Ubuntu, 2026-12-14). Behaviours that shape the F6
   implementation: a non-zero TTL makes the process **block for the whole TTL**, and the clipboard is
