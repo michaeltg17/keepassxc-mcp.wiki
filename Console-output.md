@@ -20,6 +20,30 @@ asserted in both directions, with and without the flag.
 This is not cosmetic policy: the whole test suite, shells and log files consume the plain
 bytes, and nothing in the rendering can ever change what a tool output *says*.
 
+## Two channels
+
+Every word this program prints goes to one of two places, and the rule for choosing is *who reads it*:
+
+- **the machine channel (standard output)** carries what a script may capture: the version line, `status`
+  text, the receipt of `stage`/`generate`, the confirmation that `promote-window`/`reader-window` opened a
+  window, and the `merge --dry-run` lines the approver shows you. In the MCP server this channel carries
+  **only** JSON-RPC frames - that is why everything the server itself has to say about a failure goes to the
+  other channel. Capturing a machine-channel file is possible, but only these receipts are a promise; the
+  dry-run diff, for instance, is shown for the human in front of the window and is not a format to build on
+  (see [Promoting staged changes](Promoting-staged-changes.md)).
+- **the human channel (standard error)** is the window: the banner, the narration, the prompts and key hints,
+  the `*` mask of a password, and the reason for every failure. This is the stream you read at a terminal, so
+  if you redirect it there is nothing left to answer, and the modes that ask a question say so and stop
+  instead of waiting invisibly (see [Reading and secret values](Reading-and-secret-values.md)).
+
+An **entry value** belongs to neither: a value leaves this program through your clipboard or through the
+stdin of one command you approved - never through a stream, never through a file. And a question never goes
+to the machine channel, because a question nobody can see is a run that hangs.
+
+In the code these are names, not file descriptors: `ConsoleUi.ForHuman()`, `ConsoleUi.ForScript()`, and the
+prompt surface the keystroke prompts write to. Exactly one file in the program is allowed to touch the
+streams themselves, and a test says so, which is why the rule cannot quietly break.
+
 ## One rendering
 
 There is exactly one visual style and no setting for it: every section is drawn as a
