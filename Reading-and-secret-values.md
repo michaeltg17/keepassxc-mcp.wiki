@@ -52,6 +52,13 @@ a piped stdin, says why, and exits 2, so a script can never type your master pas
 on your behalf. If you are working through an agent, `keepassxc-mcp reader-window` — or asking it for
 `vault_reader_open` — is how a real window appears.
 
+The same reasoning covers the other way a script can take the window away: if the window's **output** is
+redirected (`keepassxc-mcp reader 2>log.txt`), there is nothing on your screen to answer, so it says so
+and exits 2 rather than waiting at a question you cannot see. The reason goes in the file you redirected —
+that is where you sent the window's words, and the exit code is what your terminal shows. Redirecting the
+*other* stream (`keepassxc-mcp reader 1>diff.txt`) leaves the questions on your screen, and the flow runs
+as usual.
+
 The session closes with Ctrl+C in its window (in a *real* terminal — embedded terminal
 panes in agent apps may not deliver the interrupt), when the agent calls
 `vault_reader_close`, after its idle timeout (default 10 idle minutes; set your own with
