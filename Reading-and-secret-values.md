@@ -57,7 +57,9 @@ redirected (`keepassxc-mcp reader 2>log.txt`), there is nothing on your screen t
 and exits 2 rather than waiting at a question you cannot see. The reason goes in the file you redirected —
 that is where you sent the window's words, and the exit code is what your terminal shows. Redirecting the
 *other* stream (`keepassxc-mcp reader 1>diff.txt`) leaves the questions on your screen, and the flow runs
-as usual.
+as usual — but that is not a supported way to keep a copy of anything: a saved diff would be a file holding
+part of your vault's shape (paths, groups, entry UUIDs) with no provenance record and no rotation prompt,
+which is the same reason values stay out of files here.
 
 The session closes with Ctrl+C in its window (in a *real* terminal — embedded terminal
 panes in agent apps may not deliver the interrupt), when the agent calls
