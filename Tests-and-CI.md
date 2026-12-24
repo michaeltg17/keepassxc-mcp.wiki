@@ -32,6 +32,13 @@ pointing at them, both main variants: password-only and password+keyfile).
   a real pseudo-terminal (ConPTY on Windows, a POSIX pty on Linux), never pre-fed into a pipe. The
   tool-list test is set-equality, which is also the guard that no clipboard-*read* tool ever sneaks
   in.
+- **Shared reader queue e2e** — one real reader window and TWO real MCP servers over one config (#87). The
+  window is parked at a copy question the human has not answered, because that is the only moment two
+  requests are genuinely in the queue at once — and it is the state a person is really in when they are
+  asked something while a second agent keeps working. Asserts the queue holds both requests, each server
+  gets **its own** answer with neither timing out, and nothing is left on disk afterwards; that a client
+  which gives up takes back only its own request and does not wedge the queue for the others; and that a
+  new window clears the answers nobody collected while still answering the requests it finds.
 - **status mode** — config shown, `stagingPassword` never present in output.
 
 The suite **skips itself** when keepassxc-cli is unavailable (the plan's prereq gate);

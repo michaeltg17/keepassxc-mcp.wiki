@@ -81,6 +81,15 @@ a value — `search` answers with paths and `get` answers with the password mask
 a value it could name. Repeats of the same lookup appear once, counted; the protocol files are the complete
 record.
 
+**Several agent sessions can share that one window, and none of them can lose a request.** Every request and
+every answer is its own file, named by the request's own id: two agents asking at the same time are two
+requests in a queue, not one overwriting the other, and no agent can read or delete an answer written for
+someone else. The window still serves them one at a time, oldest first - it is one human at one keyboard, and
+while it is waiting for you to answer a question, the requests wait too. An agent that gives up waiting takes
+back its own request and leaves everybody else's. When a window opens it clears the answers nobody is waiting
+for any more, and it **answers the requests it finds** rather than discarding work that happened to be asked
+for in the gap between two windows.
+
 ## Getting a value out for a paste: `vault_copy_allow` + `vault_copy`
 
 Sometimes the task is not "tell me the secret" but "log in". That is what this pair is for: the
