@@ -83,10 +83,15 @@ re-created) after every successful promote.
 Check everything:
 
 ```sh
-keepassxc-mcp status   # config, app version + keepassxc-cli version, staging contents,
-                       # pending request, reader session, exposure summary
+keepassxc-mcp status   # config, app version + keepassxc-cli version, staging contents and which
+                       # session is writing them right now, pending request, reader session,
+                       # exposure summary
 keepassxc-mcp --version
 ```
+
+Several chats at once is normal — every OpenCode session with this server registered is its own
+`keepassxc-mcp` process over one config. What happens when two of them write the same thing is
+[Several agent sessions at once](Several-agent-sessions).
 
 ## Registering with MCP clients
 

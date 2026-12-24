@@ -59,6 +59,10 @@ OK: 1 entries promoted to the main vault; staging flushed; pending request clear
 ## Refusals are no-ops
 
 - Ctrl+C or `n` at any prompt → staging, vault and request all untouched.
+- Staging claimed by another session (a `promote` review that is open, or another chat mid-write) → refused
+  before anything is read or merged, and the message names who holds it. A review holds staging from your Enter
+  until that window ends, so a review and a stage do not interleave — see
+  [Several agent sessions at once](Several-agent-sessions).
 - Exit codes: `0` merged, `1` error (no request, a failed merge, a verification problem), `2` denied —
   `n` at the confirm, or the input closing at the password prompt — and `130` on Ctrl+C. There is no
   exit code for "the password was wrong": the prompt asks again.

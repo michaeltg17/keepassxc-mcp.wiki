@@ -50,6 +50,20 @@ pointing at them, both main variants: password-only and password+keyfile).
   human's window. The pids are real processes, not made-up numbers, because the guard asks the operating system
   whether a process lives; `ProtocolProbe.AskRaw` writes a request carrying a chosen pid when the claim is about
   what a window does, not about what a client chooses to send.
+- **Two sessions, one staging file** (`ConcurrencyTests`, #89). The claim cases are ordinary e2e and they are
+  deterministic, because a claim is a fact on disk a second caller reads before it touches anything: a real MCP
+  server refused by a claim naming a live pid (nothing staged, the holder's claim untouched, no leftover `.tmp`);
+  the same server served when that pid has really exited (a real child the test started and waited for, because
+  the guard asks the operating system, not a number); `status` naming who holds staging; and the sharpest one —
+  a real `promote` window in a pty, left at its merge question, while a second server is told staging is in use,
+  then answered `n`, after which the next stage really works.
+  The sidecar guard is the one case asserted at the file rather than through a tool, and the reason is a fact
+  about races: no tool surface can force two processes to interleave their writes, while the guard is defined
+  against exactly one interleaving — the file changing after a change was composed but before it was written. So
+  the test applies a change through the real `ProvenanceStore.TryApply` and lets another write land mid-change,
+  then asserts both records survive, and (with the file changing on every attempt) that the write is **refused**
+  after `SidecarFiles.MergeAttempts` and leaves the change out of the file rather than half-applying it. Nothing
+  is stubbed: real files, the real loop.
 - **status mode** — config shown, `stagingPassword` never present in output.
 
 The suite **skips itself** when keepassxc-cli is unavailable (the plan's prereq gate);
