@@ -39,6 +39,17 @@ pointing at them, both main variants: password-only and password+keyfile).
   gets **its own** answer with neither timing out, and nothing is left on disk afterwards; that a client
   which gives up takes back only its own request and does not wedge the queue for the others; and that a
   new window clears the answers nobody collected while still answering the requests it finds.
+- **Orphan guard across two agent sessions** — the same shape, for #88: a real reader window launched with
+  `--server <pid>` naming a real process the test starts and can kill, plus a second real MCP server over the
+  stdio transport. Asserts a window is not closed by its launch argument while an agent that is alive is asking
+  it things, that the pid in `reader-session.json` moves to the live one (a stale pid there is what everything
+  reading that file next would repeat), that the session which **opened** the window dying leaves the window
+  open and still answering, and that the window does end — with the reason in its own transcript and no session
+  record left — when the last live session goes. A third case is the other direction: a window started with no
+  `--server` (what `keepassxc-mcp reader` does) never takes that watch, so no agent's request can close a
+  human's window. The pids are real processes, not made-up numbers, because the guard asks the operating system
+  whether a process lives; `ProtocolProbe.AskRaw` writes a request carrying a chosen pid when the claim is about
+  what a window does, not about what a client chooses to send.
 - **status mode** — config shown, `stagingPassword` never present in output.
 
 The suite **skips itself** when keepassxc-cli is unavailable (the plan's prereq gate);

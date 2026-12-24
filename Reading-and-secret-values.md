@@ -64,8 +64,12 @@ which is the same reason values stay out of files here.
 The session closes with Ctrl+C in its window (in a *real* terminal - embedded terminal
 panes in agent apps may not deliver the interrupt), when the agent calls
 `vault_reader_close`, after its idle timeout (default 10 idle minutes; set your own with
-`readerIdleMinutes` - the number in the window's banner is the number it will use), or when the
-agent's server exits. Every one of those endings finishes what the session started before it goes:
+`readerIdleMinutes` - the number in the window's banner is the number it will use), or when the last agent
+session that was asking it things exits. That last ending follows **every** agent session using the window,
+not just the one that opened it: one reader serves all of them, so closing one chat or editor does not make
+you press Enter and type your master password again for another one. A window you started yourself
+(`keepassxc-mcp reader`) is not under that watch at all - no agent's requests can put it there; it ends when
+you close it, or when it idles out. Every one of those endings finishes what the session started before it goes:
 a copy that is still counting down is cleared as the window closes, instead of left to change your
 clipboard after nobody was there to say so, and no session record of that window's survives it - only
 a window killed by the OS itself leaves a stale record behind, and that one never looks live because
@@ -89,6 +93,12 @@ while it is waiting for you to answer a question, the requests wait too. An agen
 back its own request and leaves everybody else's. When a window opens it clears the answers nobody is waiting
 for any more, and it **answers the requests it finds** rather than discarding work that happened to be asked
 for in the gap between two windows.
+
+Sharing it also means the window does not belong to whichever agent opened it. It stays open while any of
+those sessions is alive and asking, and it closes when the last one stops talking to it - quitting one chat
+never costs another one a password prompt. A window **you** started with `keepassxc-mcp reader` is a
+different case on purpose: no agent's requests can put it under that watch, only you or its idle timeout ends
+it.
 
 ## Getting a value out for a paste: `vault_copy_allow` + `vault_copy`
 
