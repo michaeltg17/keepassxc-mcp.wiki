@@ -61,11 +61,15 @@ as usual — but that is not a supported way to keep a copy of anything: a saved
 part of your vault's shape (paths, groups, entry UUIDs) with no provenance record and no rotation prompt,
 which is the same reason values stay out of files here.
 
-The session closes with Ctrl+C in its window (in a *real* terminal — embedded terminal
+The session closes with Ctrl+C in its window (in a *real* terminal - embedded terminal
 panes in agent apps may not deliver the interrupt), when the agent calls
 `vault_reader_close`, after its idle timeout (default 10 idle minutes; set your own with
-`readerIdleMinutes` — the number in the window's banner is the number it will use), or when the
-agent's server exits. It can
+`readerIdleMinutes` - the number in the window's banner is the number it will use), or when the
+agent's server exits. Every one of those endings finishes what the session started before it goes:
+a copy that is still counting down is cleared as the window closes, instead of left to change your
+clipboard after nobody was there to say so, and no session record of that window's survives it - only
+a window killed by the OS itself leaves a stale record behind, and that one never looks live because
+the process in it is gone. It can
 never write anything to the vault: reads never bypass the approval gate. Only one read session can
 be open at a time — a second `reader` refuses to start while one is live, because each window holds
 its own copy and command permissions and they would answer the same queue. The close summary counts what
