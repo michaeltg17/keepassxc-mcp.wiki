@@ -117,9 +117,16 @@ in the reader window, naming the entry:
 
 ```
 Copy the password for 'Network/router-admin'?
+   agent says : the router's admin login page, to sign in
    this replaces what is on your clipboard now, and it clears itself in 10 s
    [y = just this one copy · a = this entry, whole session · n = no · any other key changes nothing]
 ```
+
+The `agent says :` line is the agent's own reason, and the tool will not ask without one: it has to say in
+one line what the copy is for and where the value is going. It is labelled as the agent's statement because
+that is all it is — this program checked nothing about it. An entry path tells you *which* password; it does
+not tell you what is about to happen to it on your desktop, and that is the thing you are being asked to
+allow.
 
 - **y** — that entry, exactly one copy. The next copy of it is refused.
 - **a** — that entry, as often as the agent needs it, until the session ends.
@@ -165,7 +172,9 @@ What you will see:
 - the tool answers with the path and the deadline, never the value;
 - the **reader window** logs the ask, the answer, each copy and each expiry with timestamps
   (`clipboard allow: …`, `clipboard copy : Network/router-admin → your clipboard (clears in 10 s)` …
-  `clipboard clear: … — the 10 s timer ended`), so you can tell whether a paste landed in time;
+  `clipboard clear: … — the 10 s timer ended`), so you can tell whether a paste landed in time, and the
+   `· for:` part of each copy line is the reason the agent stated with its ask - the log says why a
+   copy happened, not only that it did);
 - a second copy right after the first takes over the timer — the newer value is the one that
   survives, then clears on its own;
 - a request for an entry you never allowed is refused, in the tool result and in the window log, and
@@ -209,6 +218,7 @@ command line, because a command can do more with a password than show it to you:
 
 ```
 Run a command with the password for 'Services/docker-ui-admin' on its standard input?
+   agent says : hash it inside the container, which reads the password from stdin
    command  : ssh -o BatchMode=yes unique@192.168.1.46 "docker run --rm -i myimage --hash-password"
    the password goes on that command's standard input only — never an argument,
    never its environment — and whatever it prints comes back to the agent masked
@@ -221,6 +231,15 @@ password" — which is what rotating a credential repeats — while a command th
 is a new question. No shell is involved, so an argument you approved cannot quietly become a second
 command.
 
+The `agent says :` line matters more here than it does for a copy, because a command line cannot answer the
+real question: `ssh host "bash /tmp/x.sh"` says which program starts, not which program reads the standard
+input or what it does with your password. The agent has to say that part, in one line, and the window puts it
+above the command. It is attributed as the agent's claim and never presented as a fact, and it changes nothing
+about the permission - the decision is that entry with that exact command. So a re-worded reason never asks
+you the same thing twice; what a re-check of a standing answer shows instead is the drift, in parentheses
+(`(the reason it says now: ...)`) - because otherwise you have no way to notice that the reason moved
+underneath a yes you already gave.
+
 What you will see:
 
 - the tool answers with the exit code and the command's stdout/stderr **with the value replaced**
@@ -229,7 +248,8 @@ What you will see:
   command line before it runs;
 - the **reader window** logs every ask, grant, refusal and run with the exact command line
   (`pipe ask : …`, `pipe allow : … — allowed: this command, for the whole session`,
-  `pipe run : … (up to 30 s · stdin only · output masked)`, `exit 0`), and the close summary counts
+  `pipe run : … (up to 30 s · stdin only · output masked) · for: why the agent asked`,
+   `exit 0`), and the close summary counts
   `pipe asks` and `commands run` separately from clipboard copies — handing a password to a program is
   a different event from pasting one;
 - the value exists in the reader's memory only for the length of that one call; nothing here writes it
