@@ -178,6 +178,15 @@ not a display, and Xvfb + `xclip` are the cheapest way to make those tests real 
 skipped. The entrypoint prints `dotnet --version` and `keepassxc-cli --version` first, so which
 environment a run actually used is in its log rather than in this page, which would go stale.
 
+**Both test legs stop on a clock rather than waiting forever.** Each leg's `dotnet test` carries
+`--timeout 20m` — a .NET 11 testing-platform run policy that ends the run with exit code 3 when the
+clock is reached. A wedged pseudo-terminal or a `clip` child that never returns then becomes a red leg
+that says so, instead of sitting until the runner gives up on the whole job. The ceiling is about double
+what this suite actually takes on a runner (~10 minutes a leg), so a slow machine is not a false defect.
+The Windows leg sets it in `ci.yml`; the Linux leg sets it in `ci/test-in-container.sh`, because that is
+where its `dotnet test` lives — one definition, so CI and `ci/test-linux-docker.ps1` stop at the same
+instant.
+
 **macOS is advisory and separate**
 ([`macos.yml`](https://github.com/michaeltg17/keepassxc-mcp/blob/main/.github/workflows/macos.yml)):
 the same suite, `brew install keepassxc`, run **after** a merge to `main` and once a week — never for

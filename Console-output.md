@@ -2,20 +2,24 @@ Every command that a human reads (`promote`, `reader`, `status`, `audit`, `gener
 `stage`, `version` messages, usage) renders through one decision:
 
 **Is this a real interactive terminal?** If yes → colored output with real structure. If
-the stream is piped or redirected, `NO_COLOR` or `CI` is set, or the output goes anywhere
-a machine reads it → plain text, byte-identical to earlier releases. The MCP stdio server
-never renders at all — its stdout is JSON-RPC.
+the stream is piped or redirected, `NO_COLOR` or `CI` is set, `FORCE_COLOR` is unset, or the
+output goes anywhere a machine reads it → plain text, byte-identical to earlier releases. The
+MCP stdio server never renders at all — its stdout is JSON-RPC.
 
 When those signals disagree, the order is fixed: **`NO_COLOR` always wins**. Set it to any
 value and you get plain bytes, whatever else is set — that is the
 [no-color.org](https://no-color.org) contract, the one spelling other tools and shells
-understand, and it beats the internal switch below. `KEEPASSXC_MCP_RICH=1` asks for the
-themed rendering even on a pipe; the test suite uses it to assert the *content* of a themed
-screen, and it deliberately outranks `CI` (the suite runs on CI, and turning itself off there
-would be a coverage hole that reports as green). It does not outrank you: if you asked for no
-colour, you get no colour. A suite that wants the themed path therefore has to say so in the
-child's own environment rather than inherit one — which is also why this precedence is
-asserted in both directions, with and without the flag.
+understand, and it beats the force flags below. `FORCE_COLOR=1` is the standard spelling of
+"draw it anyway, I am piping": `keepassxc-mcp status | tee vault.txt` keeps the decoration you
+see on your screen, the same way your other commands do. `KEEPASSXC_MCP_RICH=1` is this
+program's own flag, and the test suite uses it to assert the *content* of a themed
+screen per case. Both deliberately outrank `CI` (the suite runs on CI, and turning itself off
+there would be a coverage hole that reports as green). Neither outranks you: if you asked for no
+colour, you get no colour. A value that does not say yes — `FORCE_COLOR=0`, for instance —
+forces nothing: asking for plain is what `NO_COLOR` is for, so that decision goes back to the
+terminal itself. A suite that wants the themed path therefore has to say so in the child's own
+environment rather than inherit one — which is also why this precedence is
+asserted in both directions, with and without the flags.
 
 This is not cosmetic policy: the whole test suite, shells and log files consume the plain
 bytes, and nothing in the rendering can ever change what a tool output *says*.
