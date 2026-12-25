@@ -49,7 +49,7 @@ JSON-RPC and can never prompt on a terminal, so approval lives in a separate mod
 | Command                  | Who runs it  | What it does                                                        |
 | ------------------------ | ------------ | ------------------------------------------------------------------- |
 | `keepassxc-mcp`          | the agent    | stdio MCP server: `vault_stage_entry`, `vault_list_staged`, `vault_staged_remove`, `vault_promote`, `vault_open_approver`, `vault_reader_open/close`, `vault_search`, `vault_get`, `vault_copy_allow`, `vault_copy`, `vault_pipe_allow`, `vault_pipe`, `vault_generate`, `vault_stage_value`, `vault_rotate`, `vault_audit` |
-| `keepassxc-mcp promote`  | the human    | reviews the request + a **live** `merge --dry-run` diff, confirms, types the master password |
+| `keepassxc-mcp promote`  | the human    | types the master password, reads a **live** `merge --dry-run` diff, then confirms |
 | `keepassxc-mcp promote-window` | either | opens `promote` in a new visible terminal window (a launcher only — it pipes nothing; a human still types everything there) |
 | `keepassxc-mcp reader`   | the human    | opens a main-vault **read** session: types the master password once; the agent may then read entry paths and metadata — never values, unless you allow one specific copy (clipboard) or one specific command (its standard input) in this window |
 | `keepassxc-mcp reader-window` | either  | opens `reader` in a new visible terminal window (same launcher rule) |

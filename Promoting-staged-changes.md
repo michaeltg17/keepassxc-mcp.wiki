@@ -23,12 +23,13 @@ Requested 2026-11-16T03:00:00Z by vault_promote:
   entry      Inbox/Legal/Contract
   attachment Inbox/Legal/Contract :: contract.pdf (3072 B, sha256 9f2a…)
 
-Merge these 1 entries into /vaults/passwords.kdbx? [y/N]y
 Master password for the main vault (input hidden): *****
 
 merge --dry-run (computed now against the current main vault):
         Added: '/Passwords/Inbox' (…)
         Added: '/Passwords/Inbox'/'Contract' [{…}]
+
+Merge these 1 entries into /vaults/passwords.kdbx? [y/N]y
 Verifying promoted entries in the main vault...
 OK: 1 entries promoted to the main vault; staging flushed; pending request cleared.
 ```
@@ -42,19 +43,26 @@ OK: 1 entries promoted to the main vault; staging flushed; pending request clear
 3. Warn if the main kdbx's mtime changed since the last promote (written by the GUI or a
    sync tool outside this flow).
 4. Print the staged manifest: every entry path plus attachment name/size/sha256.
-5. Confirm `y/N` — ONE key, no Enter: only `y` says yes, and Enter, Esc or any other key
-   means no, so nobody gets a merge they did not press. Then read the master password with echo off
-   (masked `ReadKey` loop), **and it asks until a password matches**: a wrong or empty answer is
-   probed with a read-only dry-run, so a typo costs nothing, shows its (redacted) CLI error, and the
+5. Ask for the master password with echo off (masked `ReadKey` loop), **and it asks until a password
+   matches**: a wrong or empty answer is probed with a read-only dry-run, so a typo costs nothing, shows its (redacted) CLI error, and the
    same prompt comes back. Nothing numbers the tries and nothing stops at the third — an accidental
    Enter or Esc is just an empty answer, and it spends nothing. The prompt ends when a typed password
    passes that probe, when the human gives up with Ctrl+C, or when the input itself closes; the last
    two change nothing at all.
    `-k mainKeyfilePath` is applied automatically when configured.
-6. `keepassxc-cli merge --dry-run` → print the **live** diff → real merge.
-7. Verify every promoted entry and attachment in the main vault (re-export + sha256
+   Nothing is asked of the human before this prompt. A merge confirmation used to stand here, and it was
+   removed rather than left beside this one: it asked you to commit to a merge before anything that
+   describes it had been shown, and this prompt is already a read-only probe of that same merge (#67).
+6. Print the **live** diff — the output of the `keepassxc-cli merge --dry-run` that step 5's probe just
+   computed against the current main vault. It is the same result, not a second run: what you read is
+   exactly what the merge will do.
+7. Confirm `y/N`, asked below that diff — ONE key, no Enter: only `y` says yes, and Enter, Esc or any
+   other key means no, so nobody gets a merge they did not press. Only then does the real merge run.
+   This is the flow's ONE question; `n` here, or Ctrl+C instead of answering it, changes nothing
+   anywhere, because nothing until it has been read-only.
+8. Verify every promoted entry and attachment in the main vault (re-export + sha256
    compare). Mismatch → staging kept, request kept, human warned.
-8. Flush staging (delete + re-create), record last-seen mtime, clear the request.
+9. Flush staging (delete + re-create), record last-seen mtime, clear the request.
 
 ## Refusals are no-ops
 

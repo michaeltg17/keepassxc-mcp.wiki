@@ -7,10 +7,12 @@ pointing at them, both main variants: password-only and password+keyfile).
 - **CLI wrapper tests** — stdin passwords, keyfile combo, attachment round-trip with
   sha256 comparison against the bytes actually stored in the kdbx, dry-run-vs-merge.
 - **CLI approver e2e** — `keepassxc-mcp promote` in a real terminal window (a pty), answered with
-  keystrokes: Enter at the review gate, `y`, the master password typed one key at a time. Asserts the
+  keystrokes: Enter at the review gate, the master password typed one key at a time, then `y` at the
+  one question, which stands below the live diff. Asserts the
   dry-run diff, the merge, attachment hashes, staging flush, request cleared, state recorded. Deny
-  path (`n`), a password typed wrong as often as the human likes (the prompt re-asks, and nothing
-  numbers the tries), giving up with Ctrl+C, and "no pending request" are covered too.
+  path (`n` after reading the diff, and that the question is asked exactly once and never before the
+  password), a password typed wrong as often as the human likes (the prompt re-asks, and nothing
+  numbers the tries), giving up with Ctrl+C at either prompt, and "no pending request" are covered too.
 - **MCP e2e** — launches the built exe in mcp mode and speaks stdio JSON-RPC through the
   official SDK client: initialize → tools/list → `vault_stage_entry` → `vault_list_staged`
   → `vault_promote`, asserting recorded sha256/size and that the main vault stays
