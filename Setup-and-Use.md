@@ -37,7 +37,7 @@ and says so clearly if your machine does not have it.
 git clone https://github.com/michaeltg17/keepassxc-mcp
 cd keepassxc-mcp
 dotnet build -c Release
-# binary: src/KeePassXCMcp/bin/Release/net11.0/keepassxc-mcp(.exe)
+# binary: src/KeePassXC.MCP/bin/Release/net11.0/keepassxc-mcp(.exe)
 ```
 
 ## Config
